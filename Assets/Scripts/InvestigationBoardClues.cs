@@ -30,7 +30,7 @@ public class InvestigationBoardClues :
         new Dictionary<string, string>()
         {
             { "night", "失蹤那晚" },
-            { "argument", "上週吵架" },
+            { "argument", "夫妻爭吵" },
             { "husband", "沈先生" }
         };
 
