@@ -19,6 +19,7 @@ public class DialogueManager : MonoBehaviour
     [Header("回答選項")]
     public Button choiceAButton;
     public Button choiceBButton;
+    public Button choiceCButton;
 
     [Header("數值顯示")]
     public TMP_Text reputationText;
@@ -37,64 +38,128 @@ public class DialogueManager : MonoBehaviour
     [Header("居民角色")]
     public GameObject residentPortrait;
 
-    private int reputation = 50;
+    [Header("目前載入的訪談資料")]
+    public VisitData currentVisit;
+
+    [Header("訪談紀錄")]
+    public VisitTranscriptRecorder transcriptRecorder;
+
+    // 新版劇本初始數值
+    private int reputation = 70;
     private int justice = 50;
 
-    private string[] lines =
-    {
-        "警探先生，你終於來了！這幾天鎮上的人都在討論那件事。",
-        "我聽陳太太說，失蹤那天晚上，有人聽見那對夫妻在爭吵。",
-        "現在大家都懷疑她的丈夫，你難道不這麼認為嗎？"
-    };
+    public int Reputation => reputation;
+    public int Justice => justice;
 
     private enum DialoguePhase
     {
         Talking,
         Choosing,
-        Responding,
         Complete
     }
 
-    private DialoguePhase phase = DialoguePhase.Talking;
+    private DialoguePhase phase =
+        DialoguePhase.Complete;
 
-    private int currentLine = 0;
+    private VisitNodeData currentNode;
+
     private int visibleCharacters = 0;
     private int totalCharacters = 0;
 
     private float typingTimer = 0f;
     private bool isTyping = false;
 
+    // 避免點擊選項時，同一個滑鼠事件又跳過對話
+    private int ignoreInputThroughFrame = -1;
+
     void Start()
     {
-        // 將按鈕與程式連接
-        choiceAButton.onClick.AddListener(ChooseA);
-        choiceBButton.onClick.AddListener(ChooseB);
+        SetupButton(choiceAButton, 0);
+        SetupButton(choiceBButton, 1);
+        SetupButton(choiceCButton, 2);
 
-        // 初始化介面
+        UpdateStatus();
+
+        if (currentVisit != null)
+        {
+            BeginVisit(currentVisit);
+        }
+        else
+        {
+            Debug.LogError(
+                "DialogueManager 尚未指定 Current Visit"
+            );
+        }
+    }
+
+    void SetupButton(Button button, int index)
+    {
+        if (button == null)
+            return;
+
+        button.onClick.AddListener(
+            () => SelectChoice(index)
+        );
+    }
+
+    // 開始指定居民的訪談
+    public void BeginVisit(VisitData visit)
+    {
+        if (visit == null)
+        {
+            Debug.LogError("訪談資料不可為空");
+            return;
+        }
+
+        currentVisit = visit;
+        currentNode = null;
+        
+        // 開始記錄這位居民的訪談
+        transcriptRecorder?.BeginVisit(visit);
+
         dialoguePanel.SetActive(true);
         interviewEndPanel.SetActive(false);
         choicePanel.SetActive(false);
         continueIndicator.SetActive(false);
 
-        speakerText.text = "克萊兒－美髮師";
+        if (residentPortrait != null)
+        {
+            residentPortrait.SetActive(true);
+
+            // 有正式角色圖片時，自動更換
+            SpriteRenderer renderer =
+                residentPortrait.GetComponent<SpriteRenderer>();
+
+            if (renderer != null &&
+                visit.portrait != null)
+            {
+                renderer.sprite = visit.portrait;
+            }
+        }
+
+        ignoreInputThroughFrame =
+            Time.frameCount + 1;
 
         UpdateStatus();
-        StartDialogueLine(lines[currentLine]);
+
+        GoToNode(visit.startNodeId);
     }
 
     void Update()
     {
-        // 選項期間由按鈕處理輸入
-        if (phase == DialoguePhase.Choosing ||
-            phase == DialoguePhase.Complete)
-        {
+        if (phase != DialoguePhase.Talking)
             return;
-        }
+
+        if (Time.frameCount <=
+            ignoreInputThroughFrame)
+            return;
 
         bool enterPressed =
             Keyboard.current != null &&
-            (Keyboard.current.enterKey.wasPressedThisFrame ||
-             Keyboard.current.numpadEnterKey.wasPressedThisFrame);
+            (
+                Keyboard.current.enterKey.wasPressedThisFrame ||
+                Keyboard.current.numpadEnterKey.wasPressedThisFrame
+            );
 
         bool mouseClicked =
             Mouse.current != null &&
@@ -106,65 +171,124 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // 打字機效果
-        if (isTyping)
+        if (!isTyping)
+            return;
+
+        typingTimer += Time.deltaTime;
+
+        float interval =
+            1f / charactersPerSecond;
+
+        while (typingTimer >= interval &&
+               visibleCharacters < totalCharacters)
         {
-            typingTimer += Time.deltaTime;
+            typingTimer -= interval;
+            visibleCharacters++;
 
-            float interval = 1f / charactersPerSecond;
+            dialogueText.maxVisibleCharacters =
+                visibleCharacters;
+        }
 
-            while (typingTimer >= interval &&
-                   visibleCharacters < totalCharacters)
-            {
-                typingTimer -= interval;
-                visibleCharacters++;
-
-                dialogueText.maxVisibleCharacters =
-                    visibleCharacters;
-            }
-
-            if (visibleCharacters >= totalCharacters)
-            {
-                FinishTyping();
-            }
+        if (visibleCharacters >= totalCharacters)
+        {
+            FinishTyping();
         }
     }
 
     void OnContinuePressed()
     {
-        // 打字中：立即顯示完整句子
+        // 打字途中：立即顯示完整句子
         if (isTyping)
         {
             FinishTyping();
             return;
         }
 
-        // 玩家正在閱讀克萊兒的陳述
-        if (phase == DialoguePhase.Talking)
-        {
-            currentLine++;
+        if (currentNode == null)
+            return;
 
-            if (currentLine < lines.Length)
-            {
-                StartDialogueLine(lines[currentLine]);
-            }
-            else
-            {
-                ShowChoices();
-            }
-        }
-        // 玩家已經選擇回答，克萊兒也回應完畢
-        else if (phase == DialoguePhase.Responding)
+        // 進入下一個對話節點
+        GoToNode(currentNode.nextNodeId);
+    }
+
+    // 根據節點 ID 讀取資料
+    void GoToNode(string nodeID)
+    {
+        if (string.IsNullOrWhiteSpace(nodeID))
         {
             CompleteInterview();
+            return;
+        }
+
+        currentNode =
+            currentVisit.GetNode(nodeID);
+
+        if (currentNode == null)
+        {
+            Debug.LogError(
+                "訪談缺少節點：" + nodeID
+            );
+
+            CompleteInterview();
+            return;
+        }
+        
+        // 記錄玩家真正聽到的居民證詞
+       if (currentNode.nodeType == VisitNodeType.Dialogue)
+       {
+            string speaker = string.IsNullOrWhiteSpace(
+                currentNode.speaker
+            )
+                ? currentVisit.displayName
+                : currentNode.speaker;
+
+            transcriptRecorder?.RecordDialogue(
+                speaker,
+                currentNode.text
+            );
+        }
+
+        switch (currentNode.nodeType)
+        {
+            case VisitNodeType.Dialogue:
+
+                phase = DialoguePhase.Talking;
+
+                speakerText.text =
+                    string.IsNullOrWhiteSpace(
+                        currentNode.speaker
+                    )
+                    ? currentVisit.displayName
+                    : currentNode.speaker;
+
+                choicePanel.SetActive(false);
+
+                StartDialogueLine(
+                    currentNode.text ?? ""
+                );
+
+                break;
+
+            case VisitNodeType.Choice:
+
+                ShowChoices(currentNode);
+                break;
+
+            case VisitNodeType.End:
+
+                CompleteInterview();
+                break;
         }
     }
 
+    // 顯示打字機效果
     void StartDialogueLine(string content)
     {
         dialogueText.text = content;
 
-        dialogueText.maxVisibleCharacters = int.MaxValue;
+        dialogueText.maxVisibleCharacters =
+            int.MaxValue;
+
         dialogueText.ForceMeshUpdate();
 
         totalCharacters =
@@ -175,115 +299,240 @@ public class DialogueManager : MonoBehaviour
         isTyping = true;
 
         dialogueText.maxVisibleCharacters = 0;
+
         continueIndicator.SetActive(false);
+
+        if (totalCharacters == 0)
+        {
+            FinishTyping();
+        }
     }
 
+    
     void FinishTyping()
     {
+        if (!isTyping)
+            return;
+
+        // 停止打字機效果
         isTyping = false;
+
+        // 完整顯示這句對話
         visibleCharacters = totalCharacters;
 
         dialogueText.maxVisibleCharacters =
             totalCharacters;
 
-        // 最後一句結束時，自動顯示回答選項
-        if (phase == DialoguePhase.Talking &&
-            currentLine == lines.Length - 1)
-        {
-            ShowChoices();
-        }
-        else
-        {
-            continueIndicator.SetActive(true);
-        }
+        // 顯示繼續提示
+        // 等玩家按 Enter 或左鍵才進入下一個節點
+        continueIndicator.SetActive(true);
     }
 
-    void ShowChoices()
+
+    // 依據 VisitData 顯示回答選項
+    void ShowChoices(VisitNodeData node)
     {
         phase = DialoguePhase.Choosing;
         isTyping = false;
 
-        dialogueText.maxVisibleCharacters = int.MaxValue;
+        speakerText.text =
+            node.speaker ?? "";
+
+        dialogueText.text =
+            node.text ?? "";
+
+        dialogueText.maxVisibleCharacters =
+            int.MaxValue;
+
         continueIndicator.SetActive(false);
 
         choicePanel.SetActive(true);
+
+        VisitChoiceData[] choices =
+            node.choices;
+
+        if (choices == null ||
+            choices.Length == 0)
+        {
+            Debug.LogError(
+                "選項節點沒有設定 Choices"
+            );
+            return;
+        }
+
+        if (choices.Length > 3)
+        {
+            Debug.LogWarning(
+                "目前選項介面最多顯示 3 個回答"
+            );
+        }
+
+        ConfigureChoiceButton(
+            choiceAButton, choices, 0
+        );
+
+        ConfigureChoiceButton(
+            choiceBButton, choices, 1
+        );
+
+        ConfigureChoiceButton(
+            choiceCButton, choices, 2
+        );
     }
 
-    // 選擇 A：謹慎查證
-    void ChooseA()
+    void ConfigureChoiceButton(
+        Button button,
+        VisitChoiceData[] choices,
+        int index)
+    {
+        if (button == null)
+        {
+            if (index < choices.Length)
+            {
+                Debug.LogError(
+                    "缺少第 " + (index + 1) +
+                    " 個回答按鈕"
+                );
+            }
+
+            return;
+        }
+
+        bool visible =
+            index < choices.Length;
+
+        button.gameObject.SetActive(visible);
+
+        if (!visible)
+            return;
+
+        TMP_Text buttonText =
+            button.GetComponentInChildren<TMP_Text>(true);
+
+        if (buttonText != null)
+        {
+            buttonText.text =
+                choices[index].text;
+        }
+    }
+
+    // 玩家選擇其中一個回答
+    void SelectChoice(int index)
     {
         if (phase != DialoguePhase.Choosing)
             return;
 
-        reputation -= 5;
-        justice += 10;
+        VisitChoiceData[] choices =
+            currentNode.choices;
 
-        UpdateStatus();
-        // 顯示聲譽 -5、公正 +10 的浮動動畫
-        statChangePopup.Show(-5, 10);
-
-        choicePanel.SetActive(false);
-
-        phase = DialoguePhase.Responding;
-
-        StartDialogueLine(
-            "你們外地來的警探就是這樣，什麼事都說還要調查！"
-        );
-    }
-
-    // 選擇 B：附和居民的懷疑
-    void ChooseB()
-    {
-        if (phase != DialoguePhase.Choosing)
+        if (choices == null ||
+            index < 0 ||
+            index >= choices.Length)
             return;
 
-        reputation += 10;
-        justice -= 10;
+        VisitChoiceData choice =
+            choices[index];
+
+        // 記錄玩家實際選擇的回答
+        transcriptRecorder?.RecordDialogue(
+            "你",
+            choice.text
+        );
+
+        reputation += choice.deltaR;
+        justice += choice.deltaJ;
 
         UpdateStatus();
-        // 顯示聲譽 +10、公正 -10 的浮動動畫
-        statChangePopup.Show(10, -10);
+
+        if (statChangePopup != null)
+        {
+            statChangePopup.Show(
+                choice.deltaR,
+                choice.deltaJ
+            );
+        }
+
+        InvestigationDataManager data =
+            InvestigationDataManager.Instance;
+
+        if (data != null)
+        {
+            // 記錄劇情旗標
+            if (!string.IsNullOrWhiteSpace(
+                choice.setFlag))
+            {
+                data.SetFlag(choice.setFlag);
+            }
+
+            // 部分選項可以直接解鎖線索
+            if (!string.IsNullOrWhiteSpace(
+                choice.unlockClue))
+            {
+                data.AddClue(
+                    choice.unlockClue,
+                    currentVisit.displayName + "的證詞"
+                );
+            }
+        }
+
+        if (choice.countsAsRash)
+        {
+            Debug.Log(
+                "草率回答標記：" +
+                currentVisit.visitId
+            );
+        }
 
         choicePanel.SetActive(false);
 
-        phase = DialoguePhase.Responding;
+        ignoreInputThroughFrame =
+            Time.frameCount + 1;
 
-        StartDialogueLine(
-            "我就知道警探先生會重視我們說的話！"
-        );
+        GoToNode(choice.nextNodeId);
     }
 
     void UpdateStatus()
     {
-        reputation = Mathf.Clamp(reputation, 0, 100);
-        justice = Mathf.Clamp(justice, 0, 100);
+        reputation =
+            Mathf.Clamp(reputation, 0, 100);
 
-        reputationText.text = "聲譽值：" + reputation;
-        justiceText.text = "公正值：" + justice;
+        justice =
+            Mathf.Clamp(justice, 0, 100);
+
+        reputationText.text =
+            "聲譽值：" + reputation;
+
+        justiceText.text =
+            "公正值：" + justice;
     }
 
     void CompleteInterview()
     {
         phase = DialoguePhase.Complete;
+        isTyping = false;
+
         continueIndicator.SetActive(false);
-        // 訪談結束後，隱藏居民角色
+        choicePanel.SetActive(false);
+
+        // 隱藏目前訪談的居民
         if (residentPortrait != null)
         {
             residentPortrait.SetActive(false);
         }
-        
-        // 隱藏居民對話框
+
         dialoguePanel.SetActive(false);
 
-        // 顯示完成通知，觸發原有浮現動畫
+        // 沿用原本的訪談結束動畫
         interviewEndPanel.SetActive(true);
-       
-        // 訪談結束後，開放文件堆互動
-        //officeInteraction.UnlockDocuments();
+
+        // 文件互動仍由 InterviewEndAnimation
+        // 在完成退場後開放，不在這裡提前開放
 
         Debug.Log(
-            "克萊兒訪談完成。聲譽：" +
-            reputation + "，公正：" + justice
+            "訪談完成：" +
+            currentVisit.displayName +
+            "，聲譽：" + reputation +
+            "，公正：" + justice
         );
     }
 }

@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f37ddacfe7ae849288910c1c6f619674, type: 3}
+  m_Name: Visit_D1_Claire
+  m_EditorClassIdentifier: 
+  visitId: D1_Claire
+  day: 1
+  npcId: claire
+  displayName: "\u514B\u840A\u5152"
+  portrait: {fileID: 0}
+  startNodeId: C01
+  nodes:
+  - nodeId: C01
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u9577\u5B98\uFF01\u6211\u8981\u901A\u5831\u2014\u2014\u6211\u6700\u8FD1\u807D\u9694\u58C1\u9673\u592A\u592A\u8AAA\uFF0C\u90A3\u500B\u8B80\u66F8\u4EBA\u4E0A\u9031\u5435\u67B6\uFF0C\u6574\u689D\u8857\u90FD\u807D\u5230\u4E86\uFF01"
+    nextNodeId: C02
+    choices: []
+  - nodeId: C02
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u9084\u807D\u8AAA\u4ED6\u8001\u5A46\u65E9\u5C31\u6709\u5225\u4EBA\u4E86\u5566\uFF0C\u8DDF\u4ED6\u5728\u4E00\u8D77\u4E5F\u53EA\u662F\u70BA\u4E86\u9322\u800C\u5DF2\u3002"
+    nextNodeId: C03
+    choices: []
+  - nodeId: C03
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u5C0D\u4E86\uFF0C\u6211\u9084\u60F3\u8D77\u4F86\u738B\u5C0F\u59D0\u4E0A\u79AE\u62DC\u4F86\u627E\u6211\u505A\u7E2E\u6BDB\u77EF\u6B63\u7684\u6642\u5019\uFF0C\u6C88\u592A\u592A\u5931\u8E64\u90A3\u665A\u8A3A\u6240\u9580\u53E3\u505C\n\u4E86\u53F0\u8B66\u8ECA\uFF0C\u9084\u4EE5\u70BA\u51FA\u4EC0\u9EBC\u4E8B\u3002"
+    nextNodeId: C04
+    choices: []
+  - nodeId: C04
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u4F60\u5011\u9019\u4E9B\u5916\u884C\u7684\u90FD\u4E0D\u77E5\u9053\u7E2E\u6BDB\u77EF\u6B63\u6709\u591A\u9EBB\u7169\uFF0C\u90A3\u500B\u738B\u5C0F\u59D0\u9084\u8DDF\u6211\u8981\u6C42\u8981\u9AEE\u6A21\u50F9\uFF01\u6839\u672C\n\u8D85\u8A87\u5F35\u2026\u2026"
+    nextNodeId: C05
+    choices: []
+  - nodeId: C05
+    nodeType: 0
+    speaker: "\u4F60"
+    text: "\u4F60\u9084\u6709\u4EC0\u9EBC\u8981\u8AAA\u7684\u55CE\uFF1F"
+    nextNodeId: C06
+    choices: []
+  - nodeId: C06
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u6211\u9084\u770B\u5230\u6C88\u5148\u751F\u5728\u4ED6\u592A\u592A\u5931\u8E64\u9694\u5929\u4E00\u65E9\u5C31\u5728\u9662\u5B50\u71D2\u6771\u897F\u8036\uFF0C\u4F60\u8AAA\u5947\u4E0D\u5947\u602A\uFF1F\u6211\u5011\u5E7E\u500B\n\u59D0\u59B9\u90FD\u89BA\u5F97\u4ED6\u9019\u500B\u4EBA\u5C31\u4E0D\u662F\u4EC0\u9EBC\u597D\u4EBA\u3002"
+    nextNodeId: C07
+    choices: []
+  - nodeId: C07
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u63A2\u9577\u4F60\u76F8\u4FE1\u5927\u5BB6\u8AAA\u7684\u55CE\uFF1F\u5927\u5BB6\u7E3D\u4E0D\u6703\u90FD\u932F\u5427\uFF1F"
+    nextNodeId: C08
+    choices: []
+  - nodeId: C08
+    nodeType: 1
+    speaker: 
+    text: 
+    nextNodeId: 
+    choices:
+    - text: "\u9019\u9EBC\u591A\u4EBA\u9019\u9EBC\u8AAA\uFF0C\u7E3D\u6709\u539F\u56E0\u3002"
+      tone: 3
+      deltaR: 6
+      deltaJ: -5
+      setFlag: 
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: C09
+    - text: "\u6211\u9700\u8981\u77E5\u9053\uFF0C\u9019\u53E5\u8A71\u6700\u65E9\u662F\u8AB0\u8AAA\u7684\u3002"
+      tone: 0
+      deltaR: -2
+      deltaJ: 5
+      setFlag: claire_source
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: C09
+    - text: "\u6211\u53EA\u807D\u53EF\u9A57\u8B49\u7684\u4E8B\u3002"
+      tone: 2
+      deltaR: -3
+      deltaJ: 3
+      setFlag: claire_unhappy
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: C09
+  - nodeId: C09
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u597D\u5427\uFF0C\u63A2\u9577\u4F60\u8F9B\u82E6\u4E86\uFF0C\u5E0C\u671B\u6848\u4EF6\u65E9\u65E5\u843D\u5E55\uFF0C\u4E0D\u7136\u6211\u5011\u59D0\u59B9\u7E3D\u89BA\u5F97\u5FC3\u614C\u614C\u7684\u3002"
+    nextNodeId: C10
+    choices: []
+  - nodeId: C10
+    nodeType: 0
+    speaker: "\u514B\u840A\u5152"
+    text: "\u662F\u8AAA\u8981\u4E0D\u8981\u9806\u4FBF\u9810\u7D04\u526A\u500B\u982D\u9AEE\uFF1F\u4F60\u9019\u9AEE\u578B\u65E9\u5C31\u904E\u6642\u4E86\uFF0C\u6211\u5E6B\u4F60\u526A\u500B\u6642\u4E0B\u6D41\u884C\u7684\u5FAE\u5206\u788E\n\u84CB\uFF0C\u518D\u71D9\u4E00\u500B\u840A\u65AF\u5229\u5377\uFF0C\u6703\u7D66\u4F60\u512A\u60E0\u5594\uFF01\u600E\u9EBC\u6A23\uFF1F"
+    nextNodeId: C11
+    choices: []
+  - nodeId: C11
+    nodeType: 0
+    speaker: "\u4F60"
+    text: "\u8B1D\u8B1D\u4F60\uFF0C\u6211\u518D\u8003\u616E\u770B\u770B\u3002"
+    nextNodeId: C12
+    choices: []
+  - nodeId: C12
+    nodeType: 2
+    speaker: 
+    text: "\u8A2A\u8AC7\u7D50\u675F"
+    nextNodeId: 
+    choices: []

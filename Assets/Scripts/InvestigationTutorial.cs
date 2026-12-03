@@ -2,6 +2,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InvestigationTutorial : MonoBehaviour
 {
@@ -10,6 +11,17 @@ public class InvestigationTutorial : MonoBehaviour
     public TMP_Text tutorialText;
     public TMP_Text tutorialButtonText;
     public RectTransform tutorialArrow;
+
+
+    [Header("捲動式訪談紀錄")]
+    public ScrollRect transcriptScrollRect;
+
+    [Header("關鍵字箭頭位置")]
+    public float keywordArrowOffset = 50f;
+
+    private string followedTranscriptLink = "";
+    private bool needScrollToKeyword = false;
+    private CanvasGroup keywordArrowVisibility;
 
     [Header("原本的指引目標")]
     public RectTransform documentsHotspot;
@@ -117,7 +129,7 @@ public class InvestigationTutorial : MonoBehaviour
     {
         if (currentStage == Stage.OpenDocuments)
         {
-            GoToNext(Stage.CollectNight);
+            GoToNext(GetNextMissingClueStage());
         }
     }
 
@@ -154,17 +166,22 @@ public class InvestigationTutorial : MonoBehaviour
     // 根據已收錄線索決定下一步
     private Stage GetNextMissingClueStage()
     {
-        if (!clueNotebook.HasClue("night"))
-            return Stage.CollectNight;
-
+        // 第一條：夫妻爭吵
         if (!clueNotebook.HasClue("argument"))
             return Stage.CollectArgument;
 
+        // 第二條：失蹤當晚
+        if (!clueNotebook.HasClue("night"))
+            return Stage.CollectNight;
+
+        // 第三條：懷疑丈夫
         if (!clueNotebook.HasClue("husband"))
             return Stage.CollectHusband;
 
+        // 三條線索都已取得，開啟調查筆記
         return Stage.OpenBoard;
     }
+
 
     // 玩家打開大型調查筆記
     public void OnBoardOpened()
@@ -251,6 +268,12 @@ public class InvestigationTutorial : MonoBehaviour
     
     private void MoveArrowImmediately(Stage next)
     {
+        // 切換步驟時停止追蹤上一條關鍵字
+        followedTranscriptLink = "";
+
+        if (keywordArrowVisibility != null)
+            keywordArrowVisibility.alpha = 1f;
+
         tutorialArrow.gameObject.SetActive(true);
 
         switch (next)
@@ -258,18 +281,19 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.OpenDocuments:
                 PointAboveRect(documentsHotspot, 55f);
                 break;
-
-            case Stage.CollectNight:
-                PointAtLink(transcriptText, "night", 50f);
+           
+            case Stage.CollectArgument:
+                FollowTranscriptLink("argument");
                 break;
 
-            case Stage.CollectArgument:
-                PointAtLink(transcriptText, "argument", 50f);
+            case Stage.CollectNight:
+                FollowTranscriptLink("night");
                 break;
 
             case Stage.CollectHusband:
-                PointAtLink(transcriptText, "husband", 50f);
+                FollowTranscriptLink("husband");
                 break;
+
 
             case Stage.OpenBoard:
                 PointAboveRect(openNotebookButton, 50f);
@@ -617,4 +641,261 @@ public class InvestigationTutorial : MonoBehaviour
             arrowBasePosition +
             Vector2.up * movement;
     }
+    
+void FollowTranscriptLink(string linkID)
+{
+    followedTranscriptLink = linkID;
+    needScrollToKeyword = true;
+
+    if (tutorialArrow == null)
+        return;
+
+    // 使用透明度隱藏箭頭，
+    // 避免反覆 SetActive 影響原本的動畫
+    if (keywordArrowVisibility == null)
+    {
+        keywordArrowVisibility =
+            tutorialArrow.GetComponent<CanvasGroup>();
+
+        if (keywordArrowVisibility == null)
+        {
+            keywordArrowVisibility =
+                tutorialArrow.gameObject
+                    .AddComponent<CanvasGroup>();
+        }
+
+        // 箭頭不能擋住玩家點擊文字
+        keywordArrowVisibility.blocksRaycasts = false;
+        keywordArrowVisibility.interactable = false;
+    }
+
+    keywordArrowVisibility.alpha = 1f;
+}
+
+// 每幀最後更新箭頭位置
+// 確保 ScrollRect 已經完成移動
+void LateUpdate()
+{
+    if (string.IsNullOrEmpty(followedTranscriptLink))
+        return;
+
+    if (transcriptScrollRect == null ||
+        transcriptText == null ||
+        tutorialArrow == null)
+        return;
+
+    if (!transcriptScrollRect.gameObject.activeInHierarchy)
+        return;
+
+    if (!tutorialArrow.gameObject.activeInHierarchy)
+        return;
+
+    if (needScrollToKeyword)
+    {
+        Canvas.ForceUpdateCanvases();
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(
+            transcriptScrollRect.content
+        );
+
+        Canvas.ForceUpdateCanvases();
+        transcriptText.ForceMeshUpdate();
+    }
+
+    Vector3 keywordWorldPosition;
+
+    if (!TryGetTranscriptLinkPosition(
+        followedTranscriptLink,
+        out keywordWorldPosition))
+    {
+        if (keywordArrowVisibility != null)
+            keywordArrowVisibility.alpha = 0f;
+
+        return;
+    }
+
+    // 切換教學目標時，只自動捲動一次
+    if (needScrollToKeyword)
+    {
+        ScrollToTranscriptPosition(
+            keywordWorldPosition
+        );
+
+        needScrollToKeyword = false;
+    }
+
+    // 判斷關鍵字是否仍在 Viewport 內
+    Canvas canvas =
+        transcriptText.GetComponentInParent<Canvas>();
+
+    Camera camera =
+        canvas != null &&
+        canvas.renderMode != RenderMode.ScreenSpaceOverlay
+        ? canvas.worldCamera
+        : null;
+
+    Vector2 screenPoint =
+        RectTransformUtility.WorldToScreenPoint(
+            camera,
+            keywordWorldPosition
+        );
+
+    Vector2 viewportPoint;
+
+    RectTransform viewport =
+        transcriptScrollRect.viewport;
+
+    if (!RectTransformUtility
+        .ScreenPointToLocalPointInRectangle(
+            viewport,
+            screenPoint,
+            camera,
+            out viewportPoint))
+        return;
+
+    bool isVisible =
+        viewport.rect.Contains(viewportPoint);
+
+    if (keywordArrowVisibility != null)
+        keywordArrowVisibility.alpha =
+            isVisible ? 1f : 0f;
+
+    if (!isVisible)
+        return;
+
+    // 把文字位置換算成箭頭父物件的座標
+    RectTransform arrowParent =
+        tutorialArrow.parent as RectTransform;
+
+    if (arrowParent == null)
+        return;
+
+    Canvas arrowCanvas =
+        tutorialArrow.GetComponentInParent<Canvas>();
+
+    Camera arrowCamera =
+        arrowCanvas != null &&
+        arrowCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+        ? arrowCanvas.worldCamera
+        : null;
+
+    Vector2 arrowScreenPoint =
+        RectTransformUtility.WorldToScreenPoint(
+            camera,
+            keywordWorldPosition
+        );
+
+    Vector3 arrowWorldPosition;
+
+    if (!RectTransformUtility
+        .ScreenPointToWorldPointInRectangle(
+            arrowParent,
+            arrowScreenPoint,
+            arrowCamera,
+            out arrowWorldPosition))
+        return;
+
+    // 保留原本的上下浮動效果
+    float bob =
+        Mathf.Sin(Time.unscaledTime * 4f) * 8f;
+
+    Vector3 offset =
+        arrowParent.TransformVector(
+            new Vector3(
+                0f,
+                keywordArrowOffset + bob,
+                0f
+            )
+        );
+
+    tutorialArrow.position =
+        arrowWorldPosition + offset;
+}
+
+// 尋找 TMP <link> 對應文字的位置
+bool TryGetTranscriptLinkPosition(
+    string linkID,
+    out Vector3 worldPosition)
+{
+    worldPosition = Vector3.zero;
+
+    TMP_TextInfo textInfo =
+        transcriptText.textInfo;
+
+    for (int i = 0; i < textInfo.linkCount; i++)
+    {
+        TMP_LinkInfo link =
+            textInfo.linkInfo[i];
+
+        if (link.GetLinkID() != linkID)
+            continue;
+
+        int charIndex =
+            link.linkTextfirstCharacterIndex;
+
+        if (charIndex < 0 ||
+            charIndex >= textInfo.characterCount)
+            return false;
+
+        TMP_CharacterInfo character =
+            textInfo.characterInfo[charIndex];
+
+        // 取得關鍵字第一個字的中央位置
+        Vector3 localPosition =
+            (character.bottomLeft +
+             character.topRight) * 0.5f;
+
+        worldPosition =
+            transcriptText.rectTransform
+                .TransformPoint(localPosition);
+
+        return true;
+    }
+
+    return false;
+}
+
+// 讓 Scroll View 自動捲到指定關鍵字
+void ScrollToTranscriptPosition(
+    Vector3 worldPosition)
+{
+    RectTransform content =
+        transcriptScrollRect.content;
+
+    RectTransform viewport =
+        transcriptScrollRect.viewport;
+
+    float maxScroll =
+        content.rect.height -
+        viewport.rect.height;
+
+    if (maxScroll <= 0f)
+        return;
+
+    // 關鍵字在 Content 內的相對位置
+    Vector3 localPosition =
+        content.InverseTransformPoint(
+            worldPosition
+        );
+
+    float distanceFromTop =
+        content.rect.yMax -
+        localPosition.y;
+
+    // 將目標安排在可視區域偏上方
+    float targetScroll =
+        distanceFromTop -
+        viewport.rect.height * 0.35f;
+
+    targetScroll = Mathf.Clamp(
+        targetScroll,
+        0f,
+        maxScroll
+    );
+
+    transcriptScrollRect.StopMovement();
+
+    transcriptScrollRect.verticalNormalizedPosition =
+        1f - targetScroll / maxScroll;
+}
 }

@@ -23,6 +23,28 @@ public class InvestigationDataManager : MonoBehaviour
     private HashSet<string> unlockedLeads =
         new HashSet<string>();
 
+    // 記錄玩家在劇情中作出的選擇
+    private HashSet<string> storyFlags =
+    new HashSet<string>();
+
+    public bool SetFlag(string flagID)
+    {
+        if (string.IsNullOrWhiteSpace(flagID))
+            return false;
+
+        bool added = storyFlags.Add(flagID);
+
+        if (added)
+            Debug.Log("取得劇情旗標：" + flagID);
+
+        return added;
+    }
+
+    public bool HasFlag(string flagID)
+    {
+        return storyFlags.Contains(flagID);
+    }
+    
     void Awake()
     {
         if (Instance != null && Instance != this)
