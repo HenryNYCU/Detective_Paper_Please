@@ -29,9 +29,9 @@ public class InvestigationBoardClues :
     private readonly Dictionary<string, string> clueNames =
         new Dictionary<string, string>()
         {
-            { "night", "失蹤當晚" },
-            { "argument", "夫妻爭吵" },
-            { "husband", "懷疑丈夫" }
+            { "night", "失蹤那晚" },
+            { "argument", "上週吵架" },
+            { "husband", "沈先生" }
         };
 
     private readonly List<string> selected =
