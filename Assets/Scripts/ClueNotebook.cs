@@ -12,14 +12,19 @@ public class ClueNotebook : MonoBehaviour, IPointerClickHandler
     [Header("新手教學")]
     public InvestigationTutorial investigationTutorial;
 
+    
     [Header("可收集的線索")]
     private Dictionary<string, string> clues =
         new Dictionary<string, string>()
         {
             { "argument", "上週跟老婆吵架" },
             { "night", "失蹤那晚" },
-            { "husband", "林先生" }
+            { "husband", "林先生" },
+            { "chen_rumor", "陳太太" },
+            { "police_car", "診所門口停了台警車" },
+            { "burning", "院子燒東西" }
         };
+
 
     private HashSet<string> collectedClues =
         new HashSet<string>();

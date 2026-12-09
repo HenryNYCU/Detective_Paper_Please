@@ -25,18 +25,28 @@ public class InvestigationBoardClues :
     public InvestigationLeadPopup leadPopup;
     public TMP_Text savedLeadsText;
 
-    private readonly string[] clueIDs =
+    
+private readonly string[] clueIDs =
+{
+    "night",
+    "argument",
+    "husband",
+    "chen_rumor",
+    "police_car",
+    "burning"
+};
+
+private readonly Dictionary<string, string> clueNames =
+    new Dictionary<string, string>()
     {
-        "night", "argument", "husband"
+        { "night", "失蹤那晚" },
+        { "argument", "上週跟老婆吵架" },
+        { "husband", "林先生" },
+        { "chen_rumor", "陳太太" },
+        { "police_car", "診所門口停了台警車" },
+        { "burning", "院子燒東西" }
     };
 
-    private readonly Dictionary<string, string> clueNames =
-        new Dictionary<string, string>()
-        {
-            { "night", "失蹤那晚" },
-            { "argument", "上週跟老婆吵架" },
-            { "husband", "林先生" }
-        };
 
     private readonly List<string> selected =
         new List<string>();
