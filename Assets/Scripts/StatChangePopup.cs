@@ -79,8 +79,9 @@ public class StatChangePopup : MonoBehaviour
         int amount,
         Vector2 targetPosition)
     {
-        textObject.text =
-            amount > 0 ? "+" + amount : amount.ToString();
+        // UI_REFRESH_V2：玩家能立即看懂是哪個數值改變。
+        string label = textObject == reputationDeltaText ? "聲譽 " : "公正 ";
+        textObject.text = label + (amount > 0 ? "+" + amount : amount.ToString());
 
         Color baseColor =
             amount > 0 ? increaseColor : decreaseColor;

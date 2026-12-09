@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f37ddacfe7ae849288910c1c6f619674, type: 3}
+  m_Name: "Visit_D2_LaoWei.asset"
+  m_EditorClassIdentifier: 
+  visitId: "D2_LaoWei"
+  day: 2
+  npcId: "laowei"
+  displayName: "老魏"
+  portrait: {fileID: 0}
+  startNodeId: "W01"
+  nodes:
+  - nodeId: "W01"
+    nodeType: 0
+    speaker: "旁白"
+    text: "村民在窗外竊竊私語：「守墓人的話能信嗎？」"
+    nextNodeId: "W02"
+    choices: []
+  - nodeId: "W02"
+    nodeType: 0
+    speaker: "老魏"
+    text: "咳咳！林太太失蹤那晚大概11點左右，我記得有看到一輛警車往東邊開，大晚上的村裡烏漆嘛黑，竟然連大燈都沒開。"
+    nextNodeId: "W03"
+    choices: []
+  - nodeId: "W03"
+    nodeType: 0
+    speaker: "老魏"
+    text: "說來也怪，那晚警車開過之後，更晚的時候，林書生也跑到墓園外圍喊林太太的名字，喊到快天亮，不知道是發生什麼事了。"
+    nextNodeId: "W04"
+    choices: []
+  - nodeId: "W04"
+    nodeType: 1
+    speaker: 
+    text: 
+    nextNodeId: 
+    choices:
+    - text: "請你把當晚發生的所有事情跟時間列出來讓我知道。"
+      tone: 0
+      deltaR: -2
+      deltaJ: 5
+      setFlag: 
+      unlockClue: "grave_watch_record"
+      countsAsRash: 0
+      nextNodeId: "W05"
+    - text: "鎮上居民都不信任你，我怎麼知道你說的話是可信的？"
+      tone: 2
+      deltaR: 3
+      deltaJ: -4
+      setFlag: "gravekeeper_silent"
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: "W06"
+    - text: "知道了，我會再跟其他資訊一起比對調查。"
+      tone: 3
+      deltaR: 2
+      deltaJ: -3
+      setFlag: "gravekeeper_doubted"
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: "W07"
+  - nodeId: "W05"
+    nodeType: 0
+    speaker: "老魏"
+    text: "好的，就像我剛剛說的⋯這張紙是當天的守夜紀錄，上面記錄了當晚發生的事，我留在這邊給長官參考。"
+    nextNodeId: "W08"
+    choices: []
+  - nodeId: "W06"
+    nodeType: 0
+    speaker: "老魏"
+    text: "⋯⋯"
+    nextNodeId: "W08"
+    choices: []
+  - nodeId: "W07"
+    nodeType: 0
+    speaker: "老魏"
+    text: "好的，長官你辛苦了。"
+    nextNodeId: "W08"
+    choices: []
+  - nodeId: "W08"
+    nodeType: 2
+    speaker: 
+    text: "訪談結束"
+    nextNodeId: 
+    choices: []

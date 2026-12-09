@@ -38,6 +38,9 @@ public class InvestigationTutorial : MonoBehaviour
     [Header("測試設定")]
     public bool replayEveryPlayForTesting = true;
 
+    [Header("新版互動教學（改由電腦與收錄回饋引導）")]
+    public bool useNewGuidance = true;
+
     private const string SaveKey =
         "InvestigationTutorial_Completed_V2";
 
@@ -101,6 +104,8 @@ public class InvestigationTutorial : MonoBehaviour
     // 訪談結束動畫播放完畢後呼叫
     public void BeginTutorial()
     {
+        // UI_REFRESH_V2：舊教學強制要求選兩條資料，新介面改用上下文說明。
+        if (useNewGuidance) return;
         if (startedThisSession)
             return;
 
@@ -413,7 +418,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.OpenDocuments:
                 tutorialText.text =
                     "訪談紀錄已建立！\n" +
-                    "請點擊左下角的文件堆。";
+                    "請點擊左側電腦，閱讀居民的訪談紀錄。";
 
                 PointAboveRect(documentsHotspot, 55f);
                 break;
@@ -421,7 +426,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.CollectNight:
                 tutorialText.text =
                     "先找到第一條線索。\n" +
-                    "點擊橘色的「失蹤那天晚上」。";
+                    "點擊橘色的「失蹤那晚」。";
 
                 PointAtLink(transcriptText, "night", 50f);
                 break;
@@ -429,7 +434,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.CollectArgument:
                 tutorialText.text =
                     "成功記錄第一條線索！\n" +
-                    "接著點擊「夫妻在爭吵」。";
+                    "接著點擊「上週跟老婆吵架」。";
 
                 PointAtLink(
                     transcriptText, "argument", 50f);
@@ -438,7 +443,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.CollectHusband:
                 tutorialText.text =
                     "很好！再收錄最後一條線索。\n" +
-                    "點擊「懷疑她的丈夫」。";
+                    "點擊「林先生」。";
 
                 PointAtLink(
                     transcriptText, "husband", 50f);
@@ -455,7 +460,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.SelectNight:
                 tutorialText.text =
                     "現在試著組合兩條線索。\n" +
-                    "先選取左側的「失蹤當晚」。";
+                    "先選取左側的「失蹤那晚」。";
 
                 PointAtLink(
                     boardClueText, "night", 45f);
@@ -464,7 +469,7 @@ public class InvestigationTutorial : MonoBehaviour
             case Stage.SelectArgument:
                 tutorialText.text =
                     "第一條已經選好了！\n" +
-                    "接著選取「夫妻爭吵」。";
+                    "接著選取「上週跟老婆吵架」。";
 
                 PointAtLink(
                     boardClueText, "argument", 45f);

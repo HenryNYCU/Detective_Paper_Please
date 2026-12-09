@@ -10,24 +10,72 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f37ddacfe7ae849288910c1c6f619674, type: 3}
-  m_Name: Visit_D1_LaoCai
+  m_Name: "Visit_D1_LaoCai.asset"
   m_EditorClassIdentifier: 
-  visitId: D1_LaoCai
+  visitId: "D1_LaoCai"
   day: 1
-  npcId: laocai
-  displayName: "\u8001\u8521"
+  npcId: "laocai"
+  displayName: "老蔡"
   portrait: {fileID: 0}
-  startNodeId: L01
+  startNodeId: "L01"
   nodes:
-  - nodeId: 
+  - nodeId: "L01"
     nodeType: 0
+    speaker: "老蔡"
+    text: "那天……我記得是小吳……不對，是我先回家，我頭痛……不是，小吳頭痛……"
+    nextNodeId: "L02"
+    choices: []
+  - nodeId: "L02"
+    nodeType: 1
     speaker: 
     text: 
     nextNodeId: 
-    choices: []
-  - nodeId: 
+    choices:
+    - text: "長官，您再說一遍好嗎？"
+      tone: 1
+      deltaR: 0
+      deltaJ: 4
+      setFlag: "laocai_clear"
+      unlockClue: "police_substitute"
+      countsAsRash: 0
+      nextNodeId: "L03"
+    - text: "別繞圈子，說重點！"
+      tone: 2
+      deltaR: 2
+      deltaJ: -4
+      setFlag: "laocai_confused"
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: "L04"
+    - text: "您沒事吧？還是您回去休息一下，改天再來呢？"
+      tone: 3
+      deltaR: 3
+      deltaJ: -5
+      setFlag: 
+      unlockClue: "young_police_help"
+      countsAsRash: 0
+      nextNodeId: "L05"
+  - nodeId: "L03"
     nodeType: 0
+    speaker: "老蔡"
+    text: "好的長官是這樣的⋯當天因為我頭痛所以小揚就主動提出幫我代打，所以當天是由小揚值班的。"
+    nextNodeId: "L07"
+    choices: []
+  - nodeId: "L04"
+    nodeType: 0
+    speaker: "老蔡"
+    text: "呃啊⋯我⋯⋯我什麼都不知道⋯⋯⋯不是我的錯⋯我不要退休！！！"
+    nextNodeId: "L07"
+    choices: []
+  - nodeId: "L05"
+    nodeType: 0
+    speaker: "陳柏揚"
+    text: "探長先生，我是警局裡的警察陳柏揚，大家都叫我小揚，事情發生的當天蔡叔叔因為身體不舒服所以是我幫忙代班的，我當天因為沒有排到巡邏的班，所以都在局裡沒有特別出門。"
+    nextNodeId: "L07"
+    choices: []
+  - nodeId: "L07"
+    nodeType: 2
     speaker: 
-    text: 
+    text: "訪談結束"
     nextNodeId: 
     choices: []

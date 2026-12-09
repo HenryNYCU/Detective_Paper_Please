@@ -39,6 +39,7 @@ public class OfficeInteraction : MonoBehaviour
             return;
 
         computerPanel.SetActive(true);
+        CaseFeedbackToast.TryShow("電腦：先讀逐字稿、擷取黃色關鍵字，再進入關聯查證。", 4f);
         investigationTutorial?.OnDocumentsOpened();
     }
 

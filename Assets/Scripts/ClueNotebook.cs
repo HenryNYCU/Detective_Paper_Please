@@ -94,7 +94,14 @@ public class ClueNotebook : MonoBehaviour, IPointerClickHandler
 
         string clueID = linkInfo.GetLinkID();
 
+        bool previouslyCollected = HasClue(clueID);
         CollectClue(clueID);
+        // UI_REFRESH_V2：確認成功收集後，從滑鼠位置飛入下方筆記本。
+        if (!previouslyCollected && HasClue(clueID))
+        {
+            CaseClueCatalog.Entry entry = CaseClueCatalog.Find(clueID);
+            CaseClueFlyFeedback.TryPlay(entry != null ? entry.title : clueID, eventData.position);
+        }
     }
 
     void CollectClue(string clueID)
@@ -132,6 +139,7 @@ public class ClueNotebook : MonoBehaviour, IPointerClickHandler
         investigationTutorial?.OnClueCollected(clueID);
 
         Debug.Log("新增調查線索：" + clueName);
+        CaseFeedbackToast.TryShow("已記錄「" + clueName + "」。可翻開桌上筆記本查看，或用左側電腦查證。");
     }
 
     // 提供大型調查筆記查詢線索是否已經收錄

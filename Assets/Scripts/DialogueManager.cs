@@ -51,6 +51,16 @@ public class DialogueManager : MonoBehaviour
     public int Reputation => reputation;
     public int Justice => justice;
 
+    // 供每日結算、夜間選擇使用；一般對話的數值結算維持原樣。
+    public void ApplyCaseStatChange(int deltaR, int deltaJ)
+    {
+        reputation += deltaR;
+        justice += deltaJ;
+        UpdateStatus();
+        if (statChangePopup != null && (deltaR != 0 || deltaJ != 0))
+            statChangePopup.Show(deltaR, deltaJ);
+    }
+
     private enum DialoguePhase
     {
         Talking,

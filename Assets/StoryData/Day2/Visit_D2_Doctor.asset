@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f37ddacfe7ae849288910c1c6f619674, type: 3}
+  m_Name: "Visit_D2_Doctor.asset"
+  m_EditorClassIdentifier: 
+  visitId: "D2_Doctor"
+  day: 2
+  npcId: "doctor"
+  displayName: "沈醫生"
+  portrait: {fileID: 0}
+  startNodeId: "D01"
+  nodes:
+  - nodeId: "D01"
+    nodeType: 0
+    speaker: "沈醫生"
+    text: "長官您好，我是晚晴的同事，敝姓沈。事情發生那天，看打卡紀錄，晚晴是在21:30離開診所的。"
+    nextNodeId: "D02"
+    choices: []
+  - nodeId: "D02"
+    nodeType: 0
+    speaker: "你"
+    text: "她那天是值晚班嗎？她都怎麼上下班的？"
+    nextNodeId: "D03"
+    choices: []
+  - nodeId: "D03"
+    nodeType: 0
+    speaker: "沈醫生"
+    text: "是的，因為診所離家裡不遠，步行大概五分鐘左右，所以她平時大多時間都是自己走路上下班的，偶爾先生要出門會開車接送她。"
+    nextNodeId: "D04"
+    choices: []
+  - nodeId: "D04"
+    nodeType: 0
+    speaker: "你"
+    text: "那你有聽她說過什麼嗎？"
+    nextNodeId: "D05"
+    choices: []
+  - nodeId: "D05"
+    nodeType: 0
+    speaker: "沈醫生"
+    text: "那幾天她說下班路上總覺得有人跟著。"
+    nextNodeId: "D06"
+    choices: []
+  - nodeId: "D06"
+    nodeType: 0
+    speaker: "沈醫生"
+    text: "三天前我在診所後巷水溝撿到這個，標籤被撕掉了。瓶子的批號是診所的……我以為是書遠來拿過藥。"
+    nextNodeId: "D07"
+    choices: []
+  - nodeId: "D07"
+    nodeType: 1
+    speaker: 
+    text: 
+    nextNodeId: 
+    choices:
+    - text: "請當場核對庫存和領用紀錄。"
+      tone: 0
+      deltaR: -2
+      deltaJ: 7
+      setFlag: 
+      unlockClue: "clinic_stock"
+      countsAsRash: 0
+      nextNodeId: "D08"
+    - text: "我理解你怕被牽連，但這瓶子很重要。"
+      tone: 1
+      deltaR: 1
+      deltaJ: 4
+      setFlag: 
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: "D08"
+    - text: "再隱瞞我就以妨礙調查辦你。"
+      tone: 2
+      deltaR: 4
+      deltaJ: -6
+      setFlag: "doctor_unwilling"
+      unlockClue: 
+      countsAsRash: 0
+      nextNodeId: "D08"
+  - nodeId: "D08"
+    nodeType: 0
+    speaker: "沈醫生"
+    text: "不會，我也希望警方可以早日找回晚晴，讓這件案件能夠順利落幕，畢竟晚晴也是我們診所重要的員工之一。"
+    nextNodeId: "D09"
+    choices: []
+  - nodeId: "D09"
+    nodeType: 2
+    speaker: 
+    text: "訪談結束"
+    nextNodeId: 
+    choices: []
