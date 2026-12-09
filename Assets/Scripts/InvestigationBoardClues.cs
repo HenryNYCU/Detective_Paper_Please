@@ -21,6 +21,10 @@ public class InvestigationBoardClues :
     [Header("新手教學")]
     public InvestigationTutorial investigationTutorial;
 
+    [Header("新增調查方向提示")]
+    public InvestigationLeadPopup leadPopup;
+    public TMP_Text savedLeadsText;
+
     private readonly string[] clueIDs =
     {
         "night", "argument", "husband"
@@ -30,8 +34,8 @@ public class InvestigationBoardClues :
         new Dictionary<string, string>()
         {
             { "night", "失蹤那晚" },
-            { "argument", "夫妻爭吵" },
-            { "husband", "沈先生" }
+            { "argument", "上週跟老婆吵架" },
+            { "husband", "林先生" }
         };
 
     private readonly List<string> selected =
@@ -48,6 +52,8 @@ public class InvestigationBoardClues :
         selected.Clear();
         RefreshClueList();
         RefreshSelection();
+
+        RefreshSavedLeads();
 
         if (InvestigationDataManager.Instance != null &&
         InvestigationDataManager.Instance.HasLead("argument_time"))
@@ -169,19 +175,48 @@ public class InvestigationBoardClues :
             (a == "night" && b == "argument") ||
             (a == "argument" && b == "night");
 
-        if (foundLead)
-        {
-            // 將調查方向記錄到共用資料管理器
-            if (InvestigationDataManager.Instance != null)
-            {
-                InvestigationDataManager.Instance.UnlockLead("argument_time");
-            }
+        
+if (foundLead)
+{
+    // 先確認這項調查方向是否已經解鎖
+    bool wasUnlocked =
+        InvestigationDataManager.Instance != null &&
+        InvestigationDataManager.Instance.HasLead("argument_time");
 
-            resultText.text =
-                "【新增調查方向】\n" +
-                "爭吵發生時間待查證。\n\n" +
-                "需要其他居民的獨立證詞。";
+    // 保存調查方向
+    if (InvestigationDataManager.Instance != null)
+    {
+        InvestigationDataManager.Instance.UnlockLead("argument_time");
+    }
+
+    // 顯示查證結果
+    resultText.text = wasUnlocked
+        ? "【已記錄的調查方向】\n" +
+          "爭吵發生時間待查證。\n\n" +
+          "需要其他居民的獨立證詞。"
+        : "【新增調查方向】\n" +
+          "爭吵發生時間待查證。\n\n" +
+          "需要其他居民的獨立證詞。";
+
+    // 顯示浮現動畫
+    if (leadPopup != null)
+    {
+        if (wasUnlocked)
+        {
+            leadPopup.ShowAlreadyRecorded();
         }
+        else
+        {
+            leadPopup.ShowNewLead(
+                "確認爭吵與失蹤事件的時間關係"
+            );
+        }
+    }
+
+    // 更新右側已保存的調查方向
+    RefreshSavedLeads();
+}
+
         else
         {
             resultText.text =
@@ -194,4 +229,28 @@ public class InvestigationBoardClues :
         investigationTutorial?.OnRelationChecked(foundLead);
         
     }
+
+    // 更新已保存的調查方向
+    private void RefreshSavedLeads()
+    {
+        if (savedLeadsText == null)
+            return;
+
+        bool hasArgumentTime =
+            InvestigationDataManager.Instance != null &&
+            InvestigationDataManager.Instance.HasLead("argument_time");
+
+        if (hasArgumentTime)
+        {
+            savedLeadsText.text =
+                "已記錄的調查方向\n" +
+                "• 確認爭吵與失蹤事件的時間關係";
+        }
+        else
+        {
+            savedLeadsText.text =
+                "已記錄的調查方向\n尚無";
+        }
+    }
+
 }

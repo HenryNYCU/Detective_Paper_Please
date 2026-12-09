@@ -18,4 +18,16 @@ MonoBehaviour:
   displayName: "\u8001\u8521"
   portrait: {fileID: 0}
   startNodeId: L01
-  nodes: []
+  nodes:
+  - nodeId: 
+    nodeType: 0
+    speaker: 
+    text: 
+    nextNodeId: 
+    choices: []
+  - nodeId: 
+    nodeType: 0
+    speaker: 
+    text: 
+    nextNodeId: 
+    choices: []

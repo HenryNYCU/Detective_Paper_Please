@@ -18,4 +18,10 @@ MonoBehaviour:
   displayName: "\u8B1D\u5BF6"
   portrait: {fileID: 0}
   startNodeId: B01
-  nodes: []
+  nodes:
+  - nodeId: B01
+    nodeType: 0
+    speaker: "\u8B1D\u5BF6"
+    text: 
+    nextNodeId: 
+    choices: []

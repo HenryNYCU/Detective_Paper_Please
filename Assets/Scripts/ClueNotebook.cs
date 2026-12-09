@@ -16,9 +16,9 @@ public class ClueNotebook : MonoBehaviour, IPointerClickHandler
     private Dictionary<string, string> clues =
         new Dictionary<string, string>()
         {
-            { "argument", "上週吵架" },
+            { "argument", "上週跟老婆吵架" },
             { "night", "失蹤那晚" },
-            { "husband", "沈先生" }
+            { "husband", "林先生" }
         };
 
     private HashSet<string> collectedClues =

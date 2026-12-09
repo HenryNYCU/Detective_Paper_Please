@@ -96,13 +96,13 @@ public class VisitTranscriptRecorder : MonoBehaviour
 
             // 原本的三條教學線索
             content = HighlightKeyword(
-                content, "上週吵架", "argument");
+                content, "上週跟老婆吵架", "argument");
 
             content = HighlightKeyword(
                 content, "失蹤那晚", "night");
 
             content = HighlightKeyword(
-                content, "沈先生", "husband");
+                content, "林先生", "husband");
 
             // 新增：診所外的警車
             content = HighlightKeyword(
