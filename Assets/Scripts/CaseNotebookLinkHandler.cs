@@ -2,23 +2,28 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// 筆記本橘色字 -> 電腦查詢工作區（可以同時打開兩種工具）。
 public class CaseNotebookLinkHandler : MonoBehaviour, IPointerClickHandler
 {
+    // Kept for old serialized Inspector field; replaced by read-only record search.
     public CaseResearchUI research;
-    private TMP_Text textComponent;
-
-    void Awake() { textComponent = GetComponent<TMP_Text>(); }
-
+    public CaseRecordsUI records;
+    private TMP_Text words;
+    void Awake() { words=GetComponent<TMP_Text>(); }
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (textComponent == null) return;
-        Canvas canvas = textComponent.GetComponentInParent<Canvas>();
-        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        int index = TMP_TextUtilities.FindIntersectingLink(textComponent, eventData.position, cam);
-        if (index < 0) return;
-        string id = textComponent.textInfo.linkInfo[index].GetLinkID();
-        if (research != null) research.AddClueToQuery(id);
-        else CaseFeedbackToast.TryShow("已選擇筆記，請打開左側電腦繼續查詢。");
+        if (words==null) return;
+        Canvas c=words.GetComponentInParent<Canvas>();
+        Camera cam=c!=null && c.renderMode!=RenderMode.ScreenSpaceOverlay ? c.worldCamera : null;
+        int idx=TMP_TextUtilities.FindIntersectingLink(words,eventData.position,cam);
+        if (idx<0) return;
+        string id=words.textInfo.linkInfo[idx].GetLinkID();
+        CaseRecordsUI target=records!=null?records:CaseRecordsUI.Instance;
+        if (target!=null)
+        {
+            target.SelectFromNotebook(id);
+            CaseClueCatalog.Entry e=CaseClueCatalog.Find(id);
+            CaseFeedbackToast.TryShow("已將「"+(e!=null?e.title:id)+"」設為電腦的搜尋字。",2.5f);
+            CaseExperienceAudio.TryPlay("click");
+        }
     }
 }

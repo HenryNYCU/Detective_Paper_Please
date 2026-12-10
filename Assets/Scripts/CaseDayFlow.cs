@@ -36,6 +36,45 @@ public class CaseDayFlow : MonoBehaviour
     [Range(1, 7)] public int currentDay = 1;
     public int currentVisitIndex = 0;
 
+    [Header("統一接待流程（只改 UI，不改劇情）")]
+    public bool useDoorReception = true;
+    public bool CanReceiveNextVisitor
+    {
+        get
+        {
+            VisitData[] visits = GetVisits(currentDay);
+            return readyForNext && !blockedByEnding && visits != null && currentVisitIndex + 1 < visits.Length;
+        }
+    }
+    public bool IsKnownVisitMissing
+    {
+        get
+        {
+            VisitData[] visits = GetVisits(currentDay);
+            return currentDay == 2 && readyForNext && visits != null && visits.Length < 3 &&
+                currentVisitIndex + 1 >= visits.Length;
+        }
+    }
+    public bool CanFinishVisitsToday
+    {
+        get
+        {
+            VisitData[] visits = GetVisits(currentDay);
+            // Do not offer night transition while the known Day 2 third visit is still missing.
+            if (currentDay == 2 && (visits == null || visits.Length < 3)) return false;
+            return readyForNext && !blockedByEnding && visits != null && currentVisitIndex + 1 >= visits.Length;
+        }
+    }
+    public bool IsNightOrTransitionVisible
+    {
+        get
+        {
+            return (nightActionPanel != null && nightActionPanel.activeSelf) ||
+                (morningTransitionPanel != null && morningTransitionPanel.activeSelf) ||
+                (patrolScenePanel != null && patrolScenePanel.activeSelf);
+        }
+    }
+
     private bool waitingForInterviewEnd;
     private bool readyForNext;
     private bool nightChosen;
@@ -65,7 +104,8 @@ public class CaseDayFlow : MonoBehaviour
     void Update()
     {
         // UI_REFRESH_V2：按鈕只在訪談已完成、且沒有開啟工具或過場時出現。
-        RefreshNextVisitVisibility();
+        if (!useDoorReception) RefreshNextVisitVisibility();
+        else if (nextVisitButton != null && nextVisitButton.activeSelf) nextVisitButton.SetActive(false);
         if (!waitingForInterviewEnd || dialogueManager == null) return;
         if (dialogueManager.interviewEndPanel == null ||
             !dialogueManager.interviewEndPanel.activeSelf) return;
@@ -79,13 +119,15 @@ public class CaseDayFlow : MonoBehaviour
         waitingForInterviewEnd = false;
         readyForNext = true;
         VisitData finishedVisit = dialogueManager.currentVisit;
+        CaseVisitArchive.Complete(finishedVisit);
         OnVisitCompleted(finishedVisit);
         // 不要立即顯示：還須等待訪談結束動畫，且工具介面必須關閉。
         if (nextVisitButtonText != null)
             nextVisitButtonText.text = currentVisitIndex + 1 < visits.Length
                 ? "接待下一位居民" : "結束今日訪談";
         if (deskNotebook != null) deskNotebook.UnlockNotebook();
-        CaseFeedbackToast.TryShow("訪談已記錄。你可以查看桌上筆記本、用左側電腦查證，再繼續下一位。", 4f);
+        if (currentVisitIndex == 0 && currentDay == 1)
+            CaseFeedbackToast.TryShow("筆錄已保存。可查看下方筆記本，或到電腦檢索訪談紀錄。", 3.8f);
         RenderStatus();
     }
 

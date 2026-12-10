@@ -37,6 +37,7 @@ public class CaseClueFlyFeedback : MonoBehaviour
         flyingCard.gameObject.SetActive(true);
         flyingCard.SetAsLastSibling();
         if (flyingLabel != null) flyingLabel.text = "已記下  " + title;
+        CaseExperienceAudio.TryPlay("note");
         motion = StartCoroutine(MoveCard(screenPosition));
     }
 

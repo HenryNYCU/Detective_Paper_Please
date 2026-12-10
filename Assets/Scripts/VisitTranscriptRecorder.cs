@@ -29,6 +29,8 @@ public class VisitTranscriptRecorder : MonoBehaviour
             return;
 
         activeVisitId = visit.visitId;
+        // CASE_EXPERIENCE_V4：將玩家實際經歷的訪談存到查閱檔案。
+        CaseVisitArchive.Begin(visit);
 
         records.Add(new RecordEntry
         {
@@ -48,6 +50,7 @@ public class VisitTranscriptRecorder : MonoBehaviour
         if (string.IsNullOrWhiteSpace(content))
             return;
 
+        CaseVisitArchive.Record(speaker, content);
         records.Add(new RecordEntry
         {
             visitId = activeVisitId,
@@ -82,7 +85,8 @@ public class VisitTranscriptRecorder : MonoBehaviour
                 continue;
             }
 
-            builder.AppendLine("【" + entry.speaker + "】");
+            if (entry.speaker != "旁白" && entry.speaker != "場景" && entry.speaker != "演出")
+                builder.AppendLine("【" + entry.speaker + "】");
 
             string content = entry.content;
 

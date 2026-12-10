@@ -92,7 +92,9 @@ public class DialogueManager : MonoBehaviour
 
         if (currentVisit != null)
         {
-            BeginVisit(currentVisit);
+            // CASE_EXPERIENCE_V4：序章完成後由玩家點門才開始 Day 1 的第一位訪客。
+            if (!CaseOpeningSequence.ShouldDelayFirstVisit)
+                BeginVisit(currentVisit);
         }
         else
         {

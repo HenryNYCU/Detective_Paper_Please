@@ -21,6 +21,20 @@ public class DeskNotebookUI : MonoBehaviour
     public float openY = 0f;
     public float animationSeconds = 0.27f;
 
+    private int activeTab; // 0 全部／1 人物／2 時間地點／3 文件證物
+    public void ShowAll() { ChangeTab(0); }
+    public void ShowPeople() { ChangeTab(1); }
+    public void ShowTimeline() { ChangeTab(2); }
+    public void ShowDocuments() { ChangeTab(3); }
+    private void ChangeTab(int tab)
+    {
+        activeTab = tab;
+        currentPage = 0;
+        RebuildEntries();
+        RenderPage();
+        CaseExperienceAudio.TryPlay("page");
+    }
+
     private bool unlocked;
     private bool opened;
     private bool showedNotebookHint;
@@ -63,6 +77,7 @@ public class DeskNotebookUI : MonoBehaviour
         notebookPanel.SetActive(true);
         notebookPanel.transform.SetAsLastSibling();
         if (notebookHotspot != null) notebookHotspot.transform.SetAsLastSibling();
+        CaseExperienceAudio.TryPlay("page");
         if (slidingPanel != null)
         {
             if (animationRoutine != null) StopCoroutine(animationRoutine);
@@ -154,7 +169,15 @@ public class DeskNotebookUI : MonoBehaviour
         InvestigationDataManager data = InvestigationDataManager.Instance;
         if (data == null) return;
         foreach (CaseClueCatalog.Entry entry in CaseClueCatalog.Entries)
-            if (data.HasClue(entry.id)) visible.Add(entry);
+        {
+            if (!data.HasClue(entry.id)) continue;
+            bool isPerson = entry.kind.Contains("人物") || entry.kind.Contains("來源") || entry.title == "林先生" || entry.title == "陳太太";
+            bool isDocument = entry.kind.Contains("證物") || entry.kind.Contains("紀錄");
+            bool isTimePlace = !isPerson && !isDocument;
+            if (activeTab == 0 || (activeTab == 1 && isPerson) ||
+                (activeTab == 2 && isTimePlace) || (activeTab == 3 && isDocument))
+                visible.Add(entry);
+        }
     }
 
     private void RenderPage()
@@ -165,7 +188,8 @@ public class DeskNotebookUI : MonoBehaviour
         currentPage = Mathf.Clamp(currentPage, 0, pages - 1);
         InvestigationDataManager data = InvestigationDataManager.Instance;
         StringBuilder text = new StringBuilder();
-        text.Append("<color=#84705B>案件 001   /   已收錄證詞</color>\n");
+        string[] tabNames = { "全部", "人物", "時間與地點", "證物與文件" };
+        text.Append("<color=#84705B>案件 001   /   ").Append(tabNames[Mathf.Clamp(activeTab,0,3)]).Append("</color>\n");
         if (visible.Count == 0)
             text.Append("\n尚無紀錄。\n請在左側電腦的訪談紀錄中點擊橘色底線。\n");
         for (int i = currentPage * perPage; i < Mathf.Min(visible.Count, (currentPage + 1) * perPage); i++)
