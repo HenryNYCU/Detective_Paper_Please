@@ -20,8 +20,13 @@ public class CaseRecordsUI : MonoBehaviour
     private CaseVisitArchive.VisitLog selection;
     private int mode, lastClueCount=-1, lastLogCount=-1;
     private bool previouslyOpen;
+    private bool suppressInput;
+    public static bool DidNotebookSearch { get; private set; }
+    public bool IsArchiveVisible { get { return recordsRoot!=null && recordsRoot.activeInHierarchy; } }
 
     void Awake() { Instance=this; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetTutorialFlag() { DidNotebookSearch=false; }
     void OnDestroy() { if (Instance==this) Instance=null; }
     void OnEnable()
     {
@@ -30,9 +35,13 @@ public class CaseRecordsUI : MonoBehaviour
             searchInput.onValueChanged.RemoveListener(OnSearch);
             searchInput.onValueChanged.AddListener(OnSearch);
         }
-        if (recordsRoot != null) recordsRoot.SetActive(true);
+        ClearSelection();
         Refresh();
-        if (!previouslyOpen) { previouslyOpen=true; SetHint("這裡保存你已取得的訪談與文件。輸入姓名或關鍵字搜尋；複訪後可以比較前後紀錄。"); }
+        if (!previouslyOpen)
+        {
+            previouslyOpen=true;
+            SetHint("先點左側訪談閱讀原話；橘色底線可以點，搜尋其他說法；常用調查詞也會收進筆記。");
+        }
     }
     void OnDisable() { if (searchInput != null) searchInput.onValueChanged.RemoveListener(OnSearch); }
     void Update()
@@ -42,18 +51,80 @@ public class CaseRecordsUI : MonoBehaviour
         if (logCount != lastLogCount || clueCount != lastClueCount) Refresh();
     }
 
-    public void ShowRecords() { mode=0; ClearSelection(); Refresh(); CaseExperienceAudio.TryPlay("click"); }
-    public void ShowExhibits() { mode=1; ClearSelection(); Refresh(); CaseExperienceAudio.TryPlay("click"); }
+    public void ShowRecords() { mode=0; ClearSelection(); Refresh(); SetHint("點左側訪談，再點右側橘色底線搜尋；常用詞會收進筆記；新訪談會自動加入此處。"); }
+    public void ShowExhibits() { mode=1; ClearSelection(); Refresh(); SetHint("這裡只顯示劇情中確實取得的物品與正式文件。閱讀不等於夜晚歸檔。"); }
+    // Clicking an orange item in the bottom notebook takes the player to a real
+    // searchable archive screen. Merely filling a hidden input was misleading.
     public void SelectFromNotebook(string clueId)
     {
         CaseClueCatalog.Entry entry=CaseClueCatalog.Find(clueId);
         if (entry==null) return;
-        mode=0;
-        if (searchInput != null) searchInput.text = entry.title;
-        Refresh();
-        SetHint("搜尋關鍵字：「" + entry.title + "」。只會顯示已取得的紀錄。若沒有結果，可以試試較短的詞。 ");
+        DidNotebookSearch=true;
+        DeskNotebookUI note=Object.FindFirstObjectByType<DeskNotebookUI>(FindObjectsInactive.Include);
+        if (note!=null && note.IsOpened) note.CloseNotebook();
+        if (recordsRoot!=null)
+        {
+            Transform node=recordsRoot.transform;
+            while (node!=null && node.name!="InvestigationBoardPanel")node=node.parent;
+            if (node!=null)node.gameObject.SetActive(true);
+        }
+        ApplySearch(clueId,true);
     }
-    private void OnSearch(string _) { ClearSelection(); Refresh(); }
+
+    public void ClickKeyword(string clueId)
+    {
+        CaseClueCatalog.Entry entry=CaseClueCatalog.Find(clueId);
+        if (entry==null) return;
+        bool collected=false;
+        // Only the six harmless *research note* IDs may be collected this way.
+        // E1-E6 and any documents still require their original choices and flags.
+        if (CaseArchiveKeywords.IsPlainResearchNote(clueId))
+        {
+            InvestigationDataManager d=InvestigationDataManager.Instance;
+            if (d!=null)
+            {
+                string source=selection==null ? "已取得的調查紀錄" : selection.person + "｜" + selection.day;
+                collected=d.AddClue(clueId,source);
+                DeskNotebookUI note=Object.FindFirstObjectByType<DeskNotebookUI>(FindObjectsInactive.Include);
+                if (note!=null) note.RefreshNotebook();
+            }
+        }
+        ApplySearch(clueId,false);
+        if (collected) SetHint("已記入筆記：「"+entry.title+"」。左側列出相符紀錄；之後也能從底部筆記直接搜尋。");
+    }
+
+    private void ApplySearch(string clueId,bool fromNotebook)
+    {
+        mode=0;
+        string term=CaseArchiveKeywords.SearchFor(clueId);
+        if (searchInput!=null) searchInput.SetTextWithoutNotify(term);
+        ClearSelection();
+        Refresh();
+        int count=MatchingLogCount(term);
+        SetHint((fromNotebook ? "從筆記查詢「" : "搜尋「") + term +
+            "」：找到 " + count + " 份已取得的訪談。" +
+            (count<=1 ? " 目前只有一份，後續取得新證詞再來比對。" : " 點左側紀錄閱讀，再比較不同來源。"));
+    }
+
+    private int MatchingLogCount(string term)
+    {
+        int n=0;
+        foreach (CaseVisitArchive.VisitLog l in CaseVisitArchive.Logs)
+            if (l.completed && MatchLog(l,term)) n++;
+        return n;
+    }
+    private bool MatchLog(CaseVisitArchive.VisitLog log,string term)
+    {
+        if (string.IsNullOrEmpty(term)) return true;
+        if (log.person.Contains(term) || log.day.Contains(term) || log.PlainText.Contains(term))return true;
+        // Equivalent ways that the *already recorded* witnesses refer to a subject.
+        if (term=="吵架" && log.PlainText.Contains("爭吵"))return true;
+        if (term=="燒" && log.PlainText.Contains("草稿"))return true;
+        if (term=="失蹤" && log.PlainText.Contains("那晚"))return true;
+        if (term=="代班" && log.PlainText.Contains("頂班"))return true;
+        return false;
+    }
+    private void OnSearch(string _) { if (suppressInput)return; mode=0; ClearSelection();Refresh();SetHint("搜尋只涵蓋已完成的訪談。選左側結果後，可點橘色詞語繼續查找。 "); }
     private string SearchTerm { get { return searchInput != null ? searchInput.text.Trim() : ""; } }
     private void ClearSelection()
     {
@@ -61,7 +132,7 @@ public class CaseRecordsUI : MonoBehaviour
         if (comparePanel!=null) comparePanel.SetActive(false);
         if (comparisonButton!=null) comparisonButton.gameObject.SetActive(false);
         if (documentTitleText!=null) documentTitleText.text="選取左側資料";
-        if (documentBodyText!=null) documentBodyText.text="選擇一份訪談紀錄，閱讀原始內容與取得日期。";
+        if (documentBodyText!=null) documentBodyText.text="選左邊一份訪談，閱讀角色的原話。\n\n橘色底線是可點擊的調查詞語。點擊後可搜尋其他已取得紀錄；常用詞也會收進筆記。";
     }
     private int OwnedExhibits()
     {
@@ -88,7 +159,7 @@ public class CaseRecordsUI : MonoBehaviour
             foreach (CaseVisitArchive.VisitLog log in CaseVisitArchive.Logs)
             {
                 if (!log.completed) continue;
-                if (word.Length>0 && !log.person.Contains(word) && !log.day.Contains(word) && !log.PlainText.Contains(word)) continue;
+                if (!MatchLog(log,word)) continue;
                 shown++;
                 CaseVisitArchive.VisitLog captured=log;
                 CreateRow((log.viewed ? "" : "● ") + log.person + "｜" + log.day + "\n<size=70%><color=#C6B9A7>訪談筆錄  ·  已取得</color></size>",()=>OpenLog(captured));
@@ -125,31 +196,57 @@ public class CaseRecordsUI : MonoBehaviour
         selection=log; log.viewed=true;
         if (comparePanel!=null) comparePanel.SetActive(false);
         if (documentTitleText!=null) documentTitleText.text=log.person+"｜"+log.day+" 訪談紀錄";
-        if (documentBodyText!=null) documentBodyText.text=log.PlainText;
+        if (documentBodyText!=null) documentBodyText.text=CaseArchiveKeywords.Highlight(log.PlainText);
         int count=0;
         foreach (CaseVisitArchive.VisitLog c in CaseVisitArchive.Logs)
             if (c.completed && c.person==log.person) count++;
-        if (comparisonButton!=null) comparisonButton.gameObject.SetActive(count>=2);
-        SetHint(count>=2 ? "此人物已有多份訪談紀錄，可按『比較前後訪談』查看。" : "這是目前已取得的完整原始訪談紀錄。");
-        CaseExperienceAudio.TryPlay("paper");
+        bool canComparePerson=count>=2;
+        bool canCompareSearch=SearchTerm.Length>0 && MatchingLogCount(SearchTerm)>=2;
+        if (comparisonButton!=null)
+        {
+            comparisonButton.gameObject.SetActive(canComparePerson || canCompareSearch);
+            TMP_Text buttonLabel=comparisonButton.GetComponentInChildren<TMP_Text>(true);
+            if (buttonLabel!=null)buttonLabel.text=canCompareSearch ? "比較這個事件的說法" : "比較前後訪談";
+        }
+        SetHint(canCompareSearch ? "找到其他人或其他日期的相關紀錄！按『比較』閱讀兩份原話。" :
+            canComparePerson ? "此人物有多份訪談：按『比較』查看前後說法。" :
+            "點右側橘色底線搜尋；常用詞也會記入筆記；後續新證詞也會在這裡出現。");
         Refresh();
     }
     public void CompareSelectedPerson()
     {
         if (selection==null) return;
-        List<CaseVisitArchive.VisitLog> found=new List<CaseVisitArchive.VisitLog>();
-        foreach (CaseVisitArchive.VisitLog log in CaseVisitArchive.Logs)
-            if (log.completed && log.person==selection.person) found.Add(log);
-        if (found.Count<2) return;
-        CaseVisitArchive.VisitLog a=found[found.Count-2], b=found[found.Count-1];
+        var found=new List<CaseVisitArchive.VisitLog>();
+        string word=SearchTerm;
+        if (word.Length>0)
+        {
+            foreach (CaseVisitArchive.VisitLog log in CaseVisitArchive.Logs)
+                if (log.completed && MatchLog(log,word))found.Add(log);
+        }
+        if (found.Count<2)
+        {
+            found.Clear();
+            foreach (CaseVisitArchive.VisitLog log in CaseVisitArchive.Logs)
+                if (log.completed && log.person==selection.person)found.Add(log);
+        }
+        if (found.Count<2)return;
+        CaseVisitArchive.VisitLog a=selection;
+        CaseVisitArchive.VisitLog b=null;
+        // Prefer a different witness so a keyword search can perform genuine
+        // cross-source comparison; otherwise choose a different day of this person.
+        foreach (CaseVisitArchive.VisitLog item in found)
+            if (item!=a && item.person!=a.person) { b=item;break; }
+        if (b==null)
+            foreach (CaseVisitArchive.VisitLog item in found)
+                if (item!=a) { b=item;break; }
+        if (b==null)return;
         a.viewed=b.viewed=true;
-        if (comparePanel!=null) comparePanel.SetActive(true);
-        if (compareLeftTitle!=null) compareLeftTitle.text=a.day+"｜"+a.person;
-        if (compareRightTitle!=null) compareRightTitle.text=b.day+"｜"+b.person;
-        if (compareLeftBody!=null) compareLeftBody.text=a.PlainText;
-        if (compareRightBody!=null) compareRightBody.text=b.PlainText;
-        SetHint("左右顯示的是玩家實際聽到的話，系統不會自動宣告說法真假。");
-        CaseExperienceAudio.TryPlay("page");
+        if (comparePanel!=null)comparePanel.SetActive(true);
+        if (compareLeftTitle!=null)compareLeftTitle.text=a.day+"｜"+a.person;
+        if (compareRightTitle!=null)compareRightTitle.text=b.day+"｜"+b.person;
+        if (compareLeftBody!=null)compareLeftBody.text=CaseArchiveKeywords.Highlight(a.PlainText);
+        if (compareRightBody!=null)compareRightBody.text=CaseArchiveKeywords.Highlight(b.PlainText);
+        SetHint("兩份已取得的原始說法並排呈現；你可以自行找出共同之處或矛盾。");
         Refresh();
     }
     public void CloseCompare()

@@ -15,6 +15,7 @@ public class CaseVisitorDoorController : MonoBehaviour
     public CanvasGroup doorGlowGroup, knockWaveGroup;
     public Button endDayButton;
     public TMP_Text endDayLabel;
+    public CanvasGroup waitingHintGroup;
     // UI-only: keep the actual resident stage hidden until the player accepts a visitor.
     public GameObject residentStage;
     private bool firstVisitPending;
@@ -40,20 +41,23 @@ public class CaseVisitorDoorController : MonoBehaviour
     void Update()
     {
         bool pending = firstVisitPending || (flow != null && flow.CanReceiveNextVisitor);
-        bool interviewOnScreen = dialogue != null &&
-            ((dialogue.dialoguePanel != null && dialogue.dialoguePanel.activeInHierarchy) ||
-             (dialogue.interviewEndPanel != null && dialogue.interviewEndPanel.activeInHierarchy));
-        if (residentStage != null)
-        {
-            // This is a purely presentational gate. Never modify VisitData or story flags.
-            if (interviewOnScreen && !residentStage.activeSelf) residentStage.SetActive(true);
-            else if (pending && !interviewOnScreen && residentStage.activeSelf) residentStage.SetActive(false);
-        }
+        // Resident artwork is visible only during an actual conversation.
+        // In v4.1 it could remain visible behind notebook/computer panels after an interview.
+        bool interviewOnScreen = dialogue != null && dialogue.dialoguePanel != null &&
+            dialogue.dialoguePanel.activeInHierarchy;
+        if (residentStage != null && residentStage.activeSelf != interviewOnScreen)
+            residentStage.SetActive(interviewOnScreen);
         bool free = IsDeskFree();
         if (!pending) { previousPending = false; knockDone = false; }
         if (pending && !previousPending) { previousPending = true; knockDone = false; }
         bool showDoor = pending && free;
         if (doorButton != null && doorButton.gameObject.activeSelf != showDoor) doorButton.gameObject.SetActive(showDoor);
+        if (waitingHintGroup!=null)
+        {
+            waitingHintGroup.alpha=showDoor ? .95f : 0f;
+            waitingHintGroup.blocksRaycasts=false;
+            waitingHintGroup.interactable=false;
+        }
         if (showDoor)
         {
             if (!knockDone) { knockDone = true; if (knockRoutine != null) StopCoroutine(knockRoutine); knockRoutine = StartCoroutine(KnockOnce()); }
@@ -83,13 +87,13 @@ public class CaseVisitorDoorController : MonoBehaviour
         }
         if (office != null && office.computerPanel != null && office.computerPanel.activeSelf) return false;
         if (notebook != null && notebook.IsOpened) return false;
+        if (CaseRecordsUI.Instance!=null && CaseRecordsUI.Instance.IsArchiveVisible) return false;
         if (flow != null && flow.IsNightOrTransitionVisible) return false;
         return true;
     }
 
     private IEnumerator KnockOnce()
     {
-        CaseExperienceAudio.TryPlay("knock");
         if (knockWaveGroup == null) yield break;
         for (int i=0;i<2;i++)
         {
@@ -105,7 +109,6 @@ public class CaseVisitorDoorController : MonoBehaviour
         if (!IsDeskFree()) return;
         if (doorGlowGroup != null) doorGlowGroup.alpha = 0f;
         if (residentStage != null) residentStage.SetActive(true);
-        CaseExperienceAudio.TryPlay("door");
         if (firstVisitPending)
         {
             firstVisitPending=false;

@@ -21,9 +21,6 @@ public class CaseNotebookLinkHandler : MonoBehaviour, IPointerClickHandler
         if (target!=null)
         {
             target.SelectFromNotebook(id);
-            CaseClueCatalog.Entry e=CaseClueCatalog.Find(id);
-            CaseFeedbackToast.TryShow("已將「"+(e!=null?e.title:id)+"」設為電腦的搜尋字。",2.5f);
-            CaseExperienceAudio.TryPlay("click");
         }
     }
 }

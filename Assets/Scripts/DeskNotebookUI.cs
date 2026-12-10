@@ -88,7 +88,7 @@ public class DeskNotebookUI : MonoBehaviour
         if (!showedNotebookHint)
         {
             showedNotebookHint = true;
-            CaseFeedbackToast.TryShow("筆記本記錄你已取得的說法。點橘色標題可以送入電腦查詢；未驗證的說法不能當作事實。", 4f);
+            CaseFeedbackToast.TryShow("這是你記下的調查詞語。點橘色字，電腦就會搜尋相關訪談；記下的話仍可能只是傳聞。", 4f);
         }
     }
 
@@ -191,7 +191,7 @@ public class DeskNotebookUI : MonoBehaviour
         string[] tabNames = { "全部", "人物", "時間與地點", "證物與文件" };
         text.Append("<color=#84705B>案件 001   /   ").Append(tabNames[Mathf.Clamp(activeTab,0,3)]).Append("</color>\n");
         if (visible.Count == 0)
-            text.Append("\n尚無紀錄。\n請在左側電腦的訪談紀錄中點擊橘色底線。\n");
+            text.Append("\n尚無紀錄。\n訪談結束後，點桌上電腦閱讀紀錄，點橘色底線記下調查詞。\n");
         for (int i = currentPage * perPage; i < Mathf.Min(visible.Count, (currentPage + 1) * perPage); i++)
         {
             CaseClueCatalog.Entry e = visible[i];
@@ -208,6 +208,6 @@ public class DeskNotebookUI : MonoBehaviour
             text.Append("\n<color=#6B774A><size=75%>✓ 已記錄調查方向：確認爭吵與失蹤的時間關係</size></color>");
         notebookPagesText.text = text.ToString();
         if (pageHintText != null)
-            pageHintText.text = string.Format("{0} / {1} 頁   •   已收錄 {2} 條   •   點橘字可送至電腦查詢", currentPage + 1, pages, visible.Count);
+            pageHintText.text = string.Format("{0} / {1} 頁   •   已收錄 {2} 條   •   點橘字直接開啟相關紀錄", currentPage + 1, pages, visible.Count);
     }
 }
