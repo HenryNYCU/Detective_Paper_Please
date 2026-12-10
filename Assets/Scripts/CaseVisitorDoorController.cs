@@ -15,10 +15,20 @@ public class CaseVisitorDoorController : MonoBehaviour
     public CanvasGroup doorGlowGroup, knockWaveGroup;
     public Button endDayButton;
     public TMP_Text endDayLabel;
+    // UI-only: keep the actual resident stage hidden until the player accepts a visitor.
+    public GameObject residentStage;
     private bool firstVisitPending;
     private bool previousPending;
     private bool knockDone;
     private Coroutine knockRoutine;
+
+    void Awake()
+    {
+        // The existing scene has a separate root called 「居民」; hiding just the dialogue panel
+        // does not hide this portrait. Capture the root while still active.
+        if (residentStage == null) residentStage = GameObject.Find("居民");
+        if (residentStage != null) residentStage.SetActive(false);
+    }
 
     public void AwaitFirstVisit()
     {
@@ -30,6 +40,15 @@ public class CaseVisitorDoorController : MonoBehaviour
     void Update()
     {
         bool pending = firstVisitPending || (flow != null && flow.CanReceiveNextVisitor);
+        bool interviewOnScreen = dialogue != null &&
+            ((dialogue.dialoguePanel != null && dialogue.dialoguePanel.activeInHierarchy) ||
+             (dialogue.interviewEndPanel != null && dialogue.interviewEndPanel.activeInHierarchy));
+        if (residentStage != null)
+        {
+            // This is a purely presentational gate. Never modify VisitData or story flags.
+            if (interviewOnScreen && !residentStage.activeSelf) residentStage.SetActive(true);
+            else if (pending && !interviewOnScreen && residentStage.activeSelf) residentStage.SetActive(false);
+        }
         bool free = IsDeskFree();
         if (!pending) { previousPending = false; knockDone = false; }
         if (pending && !previousPending) { previousPending = true; knockDone = false; }
@@ -84,6 +103,8 @@ public class CaseVisitorDoorController : MonoBehaviour
     public void OpenDoor()
     {
         if (!IsDeskFree()) return;
+        if (doorGlowGroup != null) doorGlowGroup.alpha = 0f;
+        if (residentStage != null) residentStage.SetActive(true);
         CaseExperienceAudio.TryPlay("door");
         if (firstVisitPending)
         {
