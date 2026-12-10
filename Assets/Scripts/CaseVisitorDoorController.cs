@@ -70,11 +70,9 @@ public class CaseVisitorDoorController : MonoBehaviour
         if (endDayButton != null)
         {
             bool canEnd = flow != null && flow.CanFinishVisitsToday && free;
-            bool missing = flow != null && flow.IsKnownVisitMissing && free;
-            if (endDayButton.gameObject.activeSelf != (canEnd || missing)) endDayButton.gameObject.SetActive(canEnd || missing);
+            if (endDayButton.gameObject.activeSelf != canEnd) endDayButton.gameObject.SetActive(canEnd);
             endDayButton.interactable = canEnd;
-            if (endDayLabel != null)
-                endDayLabel.text = missing ? "開發版｜林書遠訪談尚待匯入" : "今日訪談結束｜進入夜晚";
+            if (endDayLabel != null) endDayLabel.text = "今日訪談結束｜進入夜晚";
         }
     }
 

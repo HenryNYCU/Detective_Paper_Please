@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// Contextual, non-modal guidance. Never blocks dialogue, door, notes or records.
+// Non-modal, choice-neutral guidance. The original VisitData is never edited.
 public sealed class CaseUXGuide : MonoBehaviour
 {
     public GameObject guideRoot;
@@ -15,50 +15,44 @@ public sealed class CaseUXGuide : MonoBehaviour
     public CaseRecordsUI records;
     private string lastText;
 
-    void LateUpdate()
+    private void LateUpdate()
     {
         if (guideRoot==null || guideText==null) return;
         if (opening!=null && opening.introRoot!=null && opening.introRoot.activeInHierarchy)
-        { if (guideGroup!=null)guideGroup.alpha=0f; return; }
-        string msg = GetMessage();
-
-        if (guideGroup != null)
-        {
-            guideGroup.alpha = string.IsNullOrEmpty(msg) ? 0f : 1f;
-        }
-        if (msg!=lastText) {lastText=msg;guideText.text=msg;}
+        { if (guideGroup!=null) guideGroup.alpha=0f; return; }
+        string message=GetMessage();
+        if (guideGroup!=null)guideGroup.alpha=string.IsNullOrWhiteSpace(message)?0f:1f;
+        if (message!=lastText) { lastText=message;guideText.text=message; }
     }
 
     private string GetMessage()
     {
         if (dayFlow!=null && dayFlow.IsNightOrTransitionVisible)
-            return "夜晚行動｜依照畫面選擇一項。正式歸檔只在夜晚選擇「整理案件板」時進行。";
+            return "夜晚可選一項行動；只有選擇「整理案件板」才會正式歸檔。";
         if (records!=null && records.IsArchiveVisible)
-            return "調查檔案｜選左側紀錄，點橘色底線搜尋相關證詞，常用詞也會記入筆記。";
+            return "調查工作站｜下方可選兩到三個已收錄詞語，分析待查問題；左側可查閱證詞。";
         if (notebook!=null && notebook.IsOpened)
-            return "筆記本｜可點擊已收錄的橘色字，直接用電腦搜尋相關訪談。";
+            return "筆記本｜已收錄的詞語可點擊，帶入電腦的調查組合區。";
         if (office!=null && office.computerPanel!=null && office.computerPanel.activeInHierarchy)
-            return "訪談紀錄｜點橘色底線收錄調查詞語；「調查檔案」能搜尋及比較已取得資料。";
+            return "調查工作站｜可查閱證詞、組合線索及檢視已取得的證物。";
         if (dialogue!=null && dialogue.dialoguePanel!=null && dialogue.dialoguePanel.activeInHierarchy)
-            return "訪談進行中｜聽取證詞並選擇你的回答；訪談結束後可重新查看原話。";
+            return "訪談進行中｜聽取證詞並選擇回應；完成後可回看原話。";
         if (dialogue!=null && dialogue.interviewEndPanel!=null && dialogue.interviewEndPanel.activeInHierarchy)
-            return "訪談已結束｜筆錄正在保存，接著可以整理關鍵字與查詢紀錄。";
+            return "訪談結束，紀錄正在保存。";
         if (dayFlow!=null && dayFlow.CanFinishVisitsToday)
-            return "今日訪談已結束｜先檢查筆記或電腦，再按右下角進入夜晚行動。";
-        if (dayFlow!=null && dayFlow.IsKnownVisitMissing)
-            return "";
-        int completed=0;
+            return "今日訪談已結束。可繼續整理資料，或進入夜晚行動。";
+        // Missing/unfinished VisitData is a developer condition, not a player-facing instruction.
+        if (dayFlow!=null && dayFlow.IsKnownVisitMissing) return "";
+        int finished=0;
         foreach (CaseVisitArchive.VisitLog log in CaseVisitArchive.Logs)
-            if (log.completed) completed++;
-        if (completed==0)
-            return "訪客正在等候｜右側門框有白色微光，點擊門口開始訪談。";
-        InvestigationDataManager d=InvestigationDataManager.Instance;
-        bool hasNote=d!=null && (d.HasClue("police_car") || d.HasClue("argument") || d.HasClue("night") ||
-                          d.HasClue("burning") || d.HasClue("husband") || d.HasClue("chen_rumor"));
-        if (!hasNote)
-            return "調查第 1 步｜點桌上電腦開啟訪談紀錄，找橘色底線並點擊搜尋、記下。";
-        if (!CaseRecordsUI.DidNotebookSearch)
-            return "調查第 2 步｜拉出底部筆記本，點收錄的橘色字，搜尋誰還談過這件事。";
-        return "調查中｜新訪談會增加查詢結果。門框微光表示有人等候，可隨時點門接待。";
+            if (log.completed) finished++;
+        if (finished==0)
+            return "有訪客等候。右側門口可點擊，開始第一場訪談。";
+        InvestigationDataManager data=InvestigationDataManager.Instance;
+        bool hasNotes=data!=null && (data.HasClue("police_car") || data.HasClue("argument") ||
+            data.HasClue("night") || data.HasClue("burning") || data.HasClue("husband") || data.HasClue("chen_rumor"));
+        if (!hasNotes)
+            return "桌上的電腦可查看已完成訪談；橘色底線詞語可收錄到筆記。";
+        return "筆記本中的詞語可帶入電腦，選兩到三項即可分析待查方向。";
     }
 }

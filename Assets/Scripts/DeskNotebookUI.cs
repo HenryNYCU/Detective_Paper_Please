@@ -30,8 +30,7 @@ public class DeskNotebookUI : MonoBehaviour
     {
         activeTab = tab;
         currentPage = 0;
-        RebuildEntries();
-        RenderPage();
+        RefreshNotebook();
         CaseExperienceAudio.TryPlay("page");
     }
 
@@ -39,6 +38,7 @@ public class DeskNotebookUI : MonoBehaviour
     private bool opened;
     private bool showedNotebookHint;
     private int currentPage;
+    private int observedClueSignature = int.MinValue;
     private Coroutine animationRoutine;
     private readonly List<CaseClueCatalog.Entry> visible = new List<CaseClueCatalog.Entry>();
 
@@ -72,8 +72,7 @@ public class DeskNotebookUI : MonoBehaviour
         if (opened) return;
         opened = true;
         currentPage = 0;
-        RebuildEntries();
-        RenderPage();
+        RefreshNotebook();
         notebookPanel.SetActive(true);
         notebookPanel.transform.SetAsLastSibling();
         if (notebookHotspot != null) notebookHotspot.transform.SetAsLastSibling();
@@ -157,10 +156,33 @@ public class DeskNotebookUI : MonoBehaviour
         RenderPage();
     }
 
+    // Keep an already opened notebook in sync with research terms collected in another UI.
+    // No dependence on the older ClueNotebook script or the player's manual refresh.
+    void Update()
+    {
+        if (!opened || Time.frameCount % 12 != 0) return;
+        InvestigationDataManager d = InvestigationDataManager.Instance;
+        if (d == null) return;
+        int signature = 17;
+        foreach (CaseClueCatalog.Entry e in CaseClueCatalog.Entries)
+            if (d.HasClue(e.id)) unchecked { signature = signature * 31 + e.id.GetHashCode(); }
+        if (signature != observedClueSignature) RefreshNotebook();
+    }
+
     public void RefreshNotebook()
     {
         RebuildEntries();
         RenderPage();
+        observedClueSignature = CurrentSignature();
+    }
+    private int CurrentSignature()
+    {
+        InvestigationDataManager d = InvestigationDataManager.Instance;
+        if (d == null) return int.MinValue;
+        int signature = 17;
+        foreach (CaseClueCatalog.Entry e in CaseClueCatalog.Entries)
+            if (d.HasClue(e.id)) unchecked { signature = signature * 31 + e.id.GetHashCode(); }
+        return signature;
     }
 
     private void RebuildEntries()

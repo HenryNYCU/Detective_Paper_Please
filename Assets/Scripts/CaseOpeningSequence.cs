@@ -74,6 +74,6 @@ public class CaseOpeningSequence : MonoBehaviour
         narration = null;
         if (introRoot != null) introRoot.SetActive(false);
         if (door != null) door.AwaitFirstVisit();
-        CaseFeedbackToast.TryShow("右側門口有白色微光，點擊門口接待第一位來訪者。", 3f);
+        CaseFeedbackToast.TryShow("右側門口有訪客等候提示，可點擊門口開始訪談。", 3f);
     }
 }
