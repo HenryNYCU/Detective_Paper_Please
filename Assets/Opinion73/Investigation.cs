@@ -42,7 +42,7 @@ namespace RainSevenThree {
         return scroll;
     }
     void Book(Action resume){
-        journal=true;wordDay=0;record=Math.Max(0,s.sessions.Count-1);scrollY=0;
+        journal=true;wordDay=0;
         sound.Play(Cue.Page);if(atPC)PC();else DrawBook(resume);
         StartCoroutine(LiftSheet(journalRoot));
     }
@@ -54,30 +54,32 @@ namespace RainSevenThree {
     }
     void DrawBook(Action resume){
         if(journalRoot){journalRoot.gameObject.SetActive(false);Destroy(journalRoot.gameObject);}
-        lift=Mathf.Clamp(lift,241,atPC?490:763);
+        lift=Mathf.Clamp(lift,241,atPC?423:774);
         root=ui;root=journalRoot=Box("單頁筆記",144,900-lift,1312,800);
         back=()=>{journal=false;resume();};
         void Refresh(){sound.Play(Cue.Page);DrawBook(resume);}
-        var grip=Hit(Art(paper,2,0,0,1312,810),null);
-        grip.endDrag=()=>{if(lift<212){lift=342;back();}else if(atPC)PC();else Refresh();};
-        grip.drag=d=>{lift=Mathf.Clamp(lift+d.y,149,atPC?490:763);journalRoot.anchoredPosition=new Vector2(144,lift-900);};
-        B(U73("ui030"),60,33,95,()=>{wordDay=0;Refresh();},48,20,1);
-        for(int d=1;d<=s.day;d++){int k=d;B((wordDay==k?"●":"")+"D"+d,158+d*66,33,66,()=>{wordDay=k;Refresh();},48,19,1);}
-        B(U73("ui031"),1167,27,75,back,55,31,1);
+        var grip=Hit(noteSheet?Art(noteSheet,-1,0,0,1312,810):Art(paper,2,0,0,1312,810),null);
+        Art(null,-1,66,81,1178,1,"6843279E");
+        Art(null,-1,wordDay==0?144:177+62*wordDay,78,wordDay==0?88:51,3,"913C29");
+        grip.endDrag=()=>{if(lift<212){lift=342;back();}else Refresh();};
+        grip.drag=d=>{lift=Mathf.Clamp(lift+d.y,149,atPC?423:774);journalRoot.anchoredPosition=new Vector2(144,lift-900);};
+        B(U73("ui030"),139,27,96,()=>{wordDay=0;Refresh();},48,20,1);
+        for(int d=1;d<=s.day;d++){int k=d;B((wordDay==k?"●":"")+"D"+d,171+d*62,27,62,()=>{wordDay=k;Refresh();},48,19,1);}
+        B(Skin.fold,1167,27,91,back,46,21,1);
         {
-            T(U73("ui032"),656,36,497,44,20,ink);
-            var sc=ScrollArea(85,101,1140,lift-122,68*((s.words.Count+4)/5));
+            T(Skin.tabs,676,27,450,44,18,ink);
+            var sc=ScrollArea(92,94,1140,lift-108,68*((s.words.Where((v,n)=>wordDay==0||s.wordDays[n]==wordDay).Count()+5)/6));
             int i=0;
             foreach(string word in s.words){if(wordDay>0&&s.wordDays[s.words.IndexOf(word)]!=wordDay)continue;
-                float x=i%5*226,y=i/5*68;i++;
-                B(word,x,y,160,()=>{
-                    var words=Split(search).ToList();if(!words.Contains(word))words.Add(word);
+                float x=i%6*190,y=i/6*68;i++;
+                B(word,x,y,139,()=>{
+                    var words=Split(search).ToList();if(cursor>=0&&urls[cursor]=="?"+search)words.Clear();if(!words.Contains(word))words.Add(word);
                     if(words.Count>2){Toast(U73("ui033"));return;}search=string.Join(" ",words);Open(1);
                 },54,24,1);
-                B("×",x+160,y,49,()=>{s.wordDays.RemoveAt(s.words.IndexOf(word));s.words.Remove(word);bool first=!s.Has("deleted");s.Flag("deleted");Store();Refresh();if(first&&assist)Toast(U73("ui034"));},54,22,1);
-                Art(null,-1,x+14,y+55,185,1,"92654C");
+                B("×",x+139,y,45,()=>{s.wordDays.RemoveAt(s.words.IndexOf(word));s.words.Remove(word);bool first=!s.Has("deleted");s.Flag("deleted");Store();if(atPC)PC();else Refresh();if(first&&assist)Toast(U73("ui034"));},54,22,1);
+                Art(null,-1,x+12,y+55,165,1,"92654C");
             }
-            if(i==0)T(U73("ui035"),21,6,874,58,22,ink);
+            if(i==0)T(Lesson?HelpText():U73("ui035"),21,6,1080,58,21,ink);
         }
         root=ui;
     }
@@ -85,38 +87,55 @@ namespace RainSevenThree {
     void Records(float w,float h){
         var frame=root;
         void Refresh(){PC();}
-        B(U73("ui036"),10,45,124,()=>{folder=0;opened=-1;Refresh();},48,22,2);
-        if(folder>0)B(U73("ui015")+folder+" 天",142,45,140,()=>{opened=-1;Refresh();},48,22,2);
+        if(folder>0)TerminalButton(U73("ui084"),12,52,112,40,()=>{if(opened>=0)opened=-1;else folder=0;scrollY=0;Refresh();});
+        TerminalButton(U73("ui085"),folder>0?130:28,52,110,40,()=>{folder=0;opened=-1;scrollY=0;Refresh();});
+        if(folder>0)TerminalButton("›　"+string.Format(Skin.folder,folder),245,52,134,40,()=>{opened=-1;scrollY=0;Refresh();});
+        string Name(int i){
+            string value=s.sessions[i];value=value.Substring(value.IndexOf(' ')+1);
+            return value=="老魏"?"老魏（守墓人）":value;
+        }
         if(opened<0){
-            if(s.sessions.Count==0)T(U73("ui037"),70,109,400,56,24,green);
+            if(s.sessions.Count==0){T(U73("ui037"),34,105,400,56,20,green);return;}
+            int visible=0;
             for(int i=0;i<(folder==0?s.day:s.sessions.Count);i++){
-                int k=i;
-                if(folder==0)Art(folderIcon,-1,39+i%4*233,104+i/4*65,42,42);
-                else if(s.sessions[i].StartsWith("D"+folder+" "))Art(fileIcon,-1,36+(i%4)*240,108,41,41);
-                if(folder==0)B(U73("ui015")+(i+1)+" 天",39+i%4*233,105+i/4*65,220,()=>{folder=k+1;Refresh();},55,22,2);
-                else if(s.sessions[i].StartsWith("D"+folder+" "))B(s.sessions[i],77+(i%4)*240,103,187,()=>{opened=k;scrollY=0;Refresh();},60,22,2);
+                int k=i;bool date=folder==0;
+                if(date&&!s.sessions.Any(v=>v.StartsWith("D"+(k+1)+" ")))continue;
+                if(!date&&!s.sessions[k].StartsWith("D"+folder+" "))continue;
+                float x=22+visible%4*((w-44)/4),y=116+visible/4*146;visible++;
+                float width=(w-44)/4;
+                var plate=Art(null,-1,x,y,width-6,132,"FFFFFF00");
+                Art(date?folderIcon:fileIcon,-1,x+width/2-40,y+7,77,77);
+                var tag=T(date?string.Format(Skin.folder,k+1):Name(k),x+4,y+85,width-8,39,19,green,true);
+                var file=Hit(plate,()=>{if(date)folder=k+1;else{opened=k;scrollY=0;}Refresh();});
+                file.enter=()=>{plate.color=C("A6D6BC29");tag.color=Color.white;};
+                file.leave=()=>{plate.color=Color.clear;tag.color=C(green);};
             }
         }else{
             record=opened;
-            T(s.sessions[record],275,45,410,48,23,green);
+            T("›　"+Name(record),385,49,340,45,20,green);
+            if(assist&&!s.Has("records732")){s.Flag("records732");Toast(U73("ui086"));}
             int start=s.offsets[record],end=record+1<s.offsets.Count?s.offsets[record+1]:s.history.Count;
+            bool guide=Lesson&&folder==1&&record==0;
+            if(guide)T(Absent.Length==0?Skin.pair:string.Format(Skin.record,Absent),27,96,w-54,45,18,"FFE9BE");
             var seen=new HashSet<string>(s.words);
-            var sc=ScrollArea(22,100,w-44,h-110,1);sc.onValueChanged.AddListener(_=>{if(sc&&sc.content)scrollY=sc.content.anchoredPosition.y;});
+            var sc=ScrollArea(22,guide?148:100,w-44,h-(guide?158:110),1);sc.onValueChanged.AddListener(_=>{if(sc&&sc.content)scrollY=sc.content.anchoredPosition.y;});
             float y=0;
             for(int n=start;n<end;n++){
                 string line=s.history[n].Replace("現場｜","｜");int pos=line.IndexOf('｜');
-                T(line.Substring(0,Math.Max(0,pos)),6,y,169,42,21,green);
-                var t=T(Mark(line.Substring(pos+1),false,seen),181,y,w-241,100,23,cream);
+                string who=line.Substring(0,Math.Max(0,pos));
+                if(who.StartsWith("D")&&who.Contains("  "))who=who.Substring(who.IndexOf("  ",StringComparison.Ordinal)+2);
+                T(who,6,y,132,35,19,"80B098");
+                var t=T(Mark(line.Substring(pos+1),false,seen),143,y,w-212,100,20,green);
                 t.enableAutoSizing=false;t.alignment=TextAlignmentOptions.TopLeft;
-                float rowHeight=t.GetPreferredValues(t.text,w-241,10000).y+16;
-                t.rectTransform.sizeDelta=new Vector2(w-241,rowHeight);t.raycastTarget=true;
+                float rowHeight=t.GetPreferredValues(t.text,w-212,10000).y+16;
+                t.rectTransform.sizeDelta=new Vector2(w-212,rowHeight);t.raycastTarget=true;
                 t.gameObject.AddComponent<TermTap>().pick=k=>{
                     scrollY=sc.content.anchoredPosition.y;
-                    s.Collect(k);Store();Refresh();
+                    s.Collect(k);Store();Refresh();Toast("＋　"+k);
                 };
-                y+=rowHeight+7;Art(null,-1,4,y,1104,1,"78503955");y+=14;
+                y+=rowHeight+7;Art(null,-1,4,y,w-52,1,"A4CEBE30");y+=14;
             }
-            root.sizeDelta=new Vector2(w-44,Mathf.Max(y,h-110));
+            root.sizeDelta=new Vector2(w-44,Mathf.Max(y,h-(guide?158:110)));
             root.anchoredPosition=Vector2.up*scrollY;
         }
         root=frame;

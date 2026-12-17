@@ -22,28 +22,39 @@ namespace RainSevenThree {
     public TextAsset cinemaFile;
     int lastProof;
     string finalTarget;
+    void ReportOpening(){
+        Begin(night,1);sound.Play(Cue.Crowd);Brief(96,142,928,616);
+        T(s.day==7?Skin.plaza:Skin.early,144,185,815,95,49,"E0EBEA").characterSpacing+=12;
+        Art(null,-1,144,294,814,1,"B5D4D258");
+        T(s.Has("saved")?Skin.savedReport:Skin.openReport,144,318,814,180,25,"E0EBEA").lineSpacing+=21;
+        Link(U73("ui113"),144,530,720,()=>Board(false));
+        Link(U73("ui114"),144,610,720,Trial);
+        next=Trial;back=()=>Board(false);
+    }
     void Trial(){
-        Begin(night,1);sound.Play(Cue.Crowd);sound.Play(Cue.Finale);Art(paper,3,120,95,1360,725);
+        Begin(night,1);sound.Play(Cue.Crowd);sound.Play(Cue.Finale);Brief(120,95,1360,725);
         back=()=>Board(false);
-        T(s.Has("saved")?"救援後，陳柏揚當場被揭穿。請提出指認他的依據。":"廣場上的人等著你的報告。先核對附件，再選擇結論。",194,140,1215,84,35);
+        T(s.Has("saved")?Skin.rescueHint:Skin.reportHint,194,140,1215,84,35);
         T(U73("ui017")+proof.Count+" / 3",199,225,1140,57,26);
         int n=0;
         for(int k=1;k<=6;k++){
             int i=k;string code="E"+i;if(!s.Has(code))continue;
             var card=s.cards.FirstOrDefault(c=>c.body.StartsWith(code));
-            float x=190+n%2*602,y=310+n/2*85;
-            Art(proofImages[i],-1,x,y,69,69);
+            string src=card!=null&&card.source>=0&&card.source<s.sessions.Count?s.sessions[card.source]:Skin.nightSource;
+            float x=190+n%2*602,y=295+n/2*93;
+            T(src.StartsWith("D")?src:string.Format(Skin.folder,card?.day)+"　"+src,x+78,y+42,500,32,17,"ACC9C4",true);
+            Art(null,-1,x,y+75,580,1,"AAD0CF44");Art(proofImages[i],-1,x,y,69,69);
             B((proof.Contains(code)?"●  ":"○  ")+CaseState.Evidence[i],x+74,y,512,()=>{
-                Begin(night,1);back=Trial;Art(paper,3,230,170,1140,560);
+                Begin(night,1);back=Trial;Brief(230,170,1140,560);
                 Art(proofImages[i],-1,1030,217,177,177);
                 T(CaseState.Evidence[i],301,217,712,84,40);
-                string src=card!=null&&card.source>=0&&card.source<s.sessions.Count?s.sessions[card.source]:"夜間調查";
+
                 T(U73("ui015")+card?.day+" 天　"+src,301,311,690,62);
                 T(bank.details[i],301,390,951,152);
-                B(proof.Contains(code)?"移除附件":"附入報告",306,582,440,()=>{
+                B(proof.Contains(code)?Skin.detach:Skin.attach,306,582,440,()=>{
                     if(!proof.Remove(code)){if(proof.Count>=3){Toast(U73("ui018"));return;}proof.Add(code);}Trial();
                 });B(U73("ui019"),810,582,405,Trial);
-            },70,26,3);n++;
+            },44,22,3);n++;
         }
         if(n==0)T(L("Res092"),210,377,968,78);
         if(s.Has("saved"))B(U73("ui020"),445,588,720,()=>ConfirmReport("陳柏揚"));
@@ -51,9 +62,9 @@ namespace RainSevenThree {
         B(U73("ui024"),600,704,400,back);
     }
     void ConfirmReport(string who){
-        Begin(night,1);back=Trial;Art(paper,3,286,140,1028,620);
+        Begin(night,1);back=Trial;Brief(286,140,1028,620);
         T((who=="無法結案"?"宣布":"指認")+who,392,206,754,77,43);
-        T(U73("ui025")+proof.Count+" / 3\n"+string.Join("\n",proof.Select(k=>CaseState.Evidence[k[1]-'0']))+"\n可返回補充，宣讀後無法修改。",392,295,797,275,30);
+        T(U73("ui025")+proof.Count+" / 3\n"+string.Join("\n",proof.Select(k=>CaseState.Evidence[k[1]-'0']))+Skin.finalWarning,392,295,797,275,30);
         B(U73("ui026"),374,617,353,Trial);B(U73("ui027"),808,617,355,()=>{finalTarget=who;s.Judge(who,proof);Ending();});
     }
     void Ending(){
@@ -65,7 +76,7 @@ namespace RainSevenThree {
         if(s.Has("sin"))list.Add(new Take73{scene="black",text=L("Res099")});
         list.Add(new Take73{scene="black",text="",seconds=2});
         list.Add(new Take73{scene="black",text=L("Res100"),seconds=9});
-        void EndTitle(){Begin();sound.Play(Cue.End);T(s.end,114,325,1372,160,79,cream,true);B(U73("ui028"),550,621,500,Menu);back=Menu;}
+        void EndTitle(){Begin();transition.alpha=0;sound.Play(Cue.End);T(s.end,114,325,1372,160,79,"E4E5DA",true).characterSpacing+=15;B(U73("ui028"),550,621,500,Menu);back=Menu;}
         int index=0;
         void Advance(){
             if(index>=list.Count){EndTitle();return;}
@@ -86,8 +97,11 @@ namespace RainSevenThree {
             if(Enum.TryParse<Cue>(shot.cue,out var cue))sound.Play(cue);
             bool dark=shot.scene=="black";
             if(dark){sound.ambient.Stop();sound.music.Stop();}
-            Art(null,-1,0,0,1600,900,"01091570");
-            T(shot.text=="$release"?L(s.Has("saved")?"Res093":"Res094"):shot.text,112,dark?333:648,1376,172,35,cream,true);
+            if(!dark)Letterbox731();else Art(null,-1,0,0,1600,900,"010506");
+            var subtitle=T(shot.text=="$release"?L(s.Has("saved")?"Res093":"Res094"):shot.text,112,dark?270:576,1376,dark?360:297,30,"E4E5DA",true);
+            if(subtitleTypeface)subtitle.font=subtitleTypeface;
+            subtitle.characterSpacing+=13;subtitle.lineSpacing+=32;
+            subtitle.gameObject.AddComponent<UnityEngine.UI.Shadow>().effectDistance=new Vector2(1,-2);
             back=EndTitle;next=Advance;Hit(Art(null,-1,0,0,1600,900,"00000000"),Advance);
             if(!dark)B(U73("ui029"),1370,38,164,EndTitle,56,23,3);
             StartCoroutine(HoldShot(view,shot,Advance));
@@ -95,10 +109,11 @@ namespace RainSevenThree {
         Advance();
     }
     IEnumerator HoldShot(int token,Take73 shot,Action done){
+        var dissolve=world.GetComponent<CanvasGroup>()??world.gameObject.AddComponent<CanvasGroup>();
         for(float t=0;view==token&&t<shot.seconds;t+=Time.unscaledDeltaTime){
             float k=Mathf.Lerp(1,Mathf.Max(1,shot.zoom),t/shot.seconds);
             world.localScale=new Vector3(k,k,1);world.anchoredPosition=new Vector2(-800,450)*(k-1);
-            transition.alpha=Mathf.Clamp01(t/Mathf.Max(.05f,shot.fade));yield return null;
+            dissolve.alpha=transition.alpha=Mathf.Clamp01(t/Mathf.Max(.05f,shot.fade));yield return null;
         }
         if(token==view)done();
     }

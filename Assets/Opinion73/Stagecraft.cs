@@ -25,6 +25,12 @@ namespace RainSevenThree {
         new Prop("筆記",620,632,432,244),new Prop("終端機",1211,311,461,374)
     };
     public Color[] grades;
+    public bool useWebTargets=true;
+    public Rect[] webTargets={
+        new Rect(48,117,336,396),new Rect(416,90,784,414),new Rect(1264,135,352,180),
+        new Rect(49,353,291,176),new Rect(384,531,320,207),new Rect(208,747,368,153),
+        new Rect(656,711,368,189),new Rect(1136,324,496,378)
+    };
     RectTransform foreground;
     RawImage actor;
     int expression;
@@ -39,8 +45,8 @@ namespace RainSevenThree {
         var parent=root;root=world;
         scene.GetComponent<RawImage>().color=grades[s.day-1];
         if(s.closed&&s.briefed){
-            root=scene;float k=moving?1.09f:1f;
-            var curtain=Box("窗簾",371*k,0,815*k,513);root=curtain;
+            root=scene;float k=1.025f;
+            var curtain=Box("窗簾",400,0,832,548);root=curtain;
             for(int i=0;i<40;i++){
                 float tone=.095f+.085f*Mathf.Sin(i*1.59f);
                 Art(null,-1,20.3f*i*k,0,21*k,513).color=new Color(tone+.07f,tone*.51f,tone*.59f+.033f,1);
@@ -72,10 +78,10 @@ namespace RainSevenThree {
     }
     void Target(int i,string label,Action action){
         var p=props[i];var r=p.area;root=i<3?scene:foreground;
-        var hit=Hit(Art(null,-1,r.x,r.y,r.width,r.height,"FFFFFF00"),action);
+        if(!p.replacement&&useWebTargets&&webTargets!=null&&webTargets.Length>i)r=webTargets[i];
+        var hit=Hit(Art(null,-1,r.x,r.y,r.width,r.height,"FFFFFF00"),()=>{if(!journal)action();});
         hit.name=p.name;
-        hit.enter=()=>{if(hint){idle=0;hint.text="◆   "+label;hint.color=C(gold);}};
-        hit.leave=()=>{if(hint){hint.text=idleText;hint.color=C(cream);}};
+        HoverTarget(hit,i==0&&Done?Skin.night:i==5&&!s.briefed?Skin.sealedLabel:i==1&&s.closed?Skin.shut:Skin.objects[i]);
         root=ui;
     }
     void Props(){
@@ -105,7 +111,7 @@ namespace RainSevenThree {
         RawImage slab=null;
         if(door){
             root=scene;slab=Art(office,-1,0,0,370,556);
-            slab.uvRect=new Rect(0,1-556f/900,370f/1744,556f/900);slab.enabled=false;
+            slab.uvRect=new Rect(0,1-556f/954,370f/1696,556f/954);slab.color=scene.GetComponent<RawImage>().color;slab.enabled=false;
         }
         root=prev;
         yield return new WaitForSecondsRealtime(door&&s.day==1&&s.visitor==1?12f:.45f);
@@ -115,10 +121,10 @@ namespace RainSevenThree {
         for(float t=0;token==view&&ring&&t<2.7f;t+=Time.unscaledDeltaTime){
             float u=Mathf.Repeat(t,.9f)/.9f;
             ring.fontSizeMax=ring.fontSizeMin=ring.fontSize=28+u*81;
-            ring.color=new Color(1,.91f,.78f,1-u);
+            ring.color=new Color(.85f,.89f,.87f,1-u);
             if(slab){
                 slab.enabled=t<.63f;
-                slab.rectTransform.anchoredPosition=new Vector2(Mathf.Sin(t*30)*1.4f,0);
+                slab.rectTransform.anchoredPosition=new Vector2(Mathf.Sin(t*30)*.85f,0);
             }
             yield return null;
         }
@@ -129,19 +135,19 @@ namespace RainSevenThree {
         for(float t=0;t<.36f;t+=Time.unscaledDeltaTime){
             shade.color=new Color(.01f,.03f,.045f,t/.36f);yield return null;
         }
-        Meet();
+        Meet();transition.alpha=0;
     }
     void Phone(){
         Begin(office);back=Desk;sound.Play(Cue.Phone);
         Art(paper,2,365,179,870,536);T(L("Sta147")+s.day,484,270,683,69,41,ink);
         T(D.narration+"\n\n"+(Done?L("Sta148"):L("Sta149")+D.visits[s.visitor].name),486,352,655,183,29,ink);
-        B(U73("ui001"),642,585,316,Desk);
+        B(U73("ui001"),642,585,316,Desk,62,25,1);
     }
     void Portrait(int face,bool choice){
         int id=face<0?(guest.name=="老魏"?6:7):face;
         var slot=portraits[id];
-        Art(null,-1,0,59,1600,841,"06091452");
-        actor=Art(id<3?faces:guests,id<3?id+expression*3:id-3,400,54,800,792);
+        Art(Ramp("030A11AD","030A1100"),-1,0,56,980,844);
+        actor=Art(id<3?faces:guests,id<3?id+expression*3:id-3,400,54,800,810);
         SetSprite(actor,expression==1&&slot.upset?slot.upset:slot.normal);
         if(slot.animation)actor.gameObject.AddComponent<Animator>().runtimeAnimatorController=slot.animation;
 
@@ -154,7 +160,7 @@ namespace RainSevenThree {
             yield return null;
         }
         transition.blocksRaycasts=true;leaving=false;
-        s.Flag(guest.id);s.Note(guest.note);if(guest.id=="d2v3"){s.Note("隔天報案");s.Note("焚燒草稿");}s.visitor++;Desk();if(assist&&s.day==1&&s.visitor==2){StartCoroutine(Pulse(1410,180,false,view));Toast(U73("ui002"));}else Toast(L("Sta151")+guest.name+L("Sta152"));
+        s.Flag(guest.id);s.Note(guest.note);if(guest.id=="d2v3"){s.Note("隔天報案");s.Note("焚燒草稿");}s.visitor++;Desk();if(assist&&s.day==1&&s.visitor==2&&!s.Has("board732")){StartCoroutine(Pulse(1410,180,false,view));Toast(U73("ui002"));}else Toast(L("Sta151")+guest.name+L("Sta152"));
 
     }
  }

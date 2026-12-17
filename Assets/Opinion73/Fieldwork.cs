@@ -17,14 +17,27 @@ namespace RainSevenThree {
         sound.SetVolumes(Pref(2),Pref(3),Pref(4));
     }
     void Settings(){
-        Begin(fields,0);Art(null,-1,0,0,1600,900,"03151CCE");
-        T(L("Rai012"),520,78,560,74,42,cream,true);
+        Begin(titleBackdrop?titleBackdrop:fields,titleBackdrop?-1:0);Art(null,-1,0,0,1600,900,"03151CCE");Art(null,-1,496,156,608,1,"B5D4D256");
+        T(L("Rai012"),496,78,608,74,42,"E0EBEA").characterSpacing+=17;
         for(int i=0;i<5;i++){
             int id=i;float y=176+i*66;
-            T(prefNames[i],512,y,210,53,25);
-            T(Mathf.RoundToInt(Pref(i)*100)+"%",793,y,170,53,23,cream,true);
-            void Step(float step){PlayerPrefs.SetFloat(save+"vol"+id,Mathf.Clamp(Pref(id)+step,id==0 ? .5f:0,1));ApplyPrefs();Settings();}
-            B("−",706,y,73,()=>Step(-.1f),53,27,3);B("+",975,y,73,()=>Step(.1f),53,27,3);
+            T(prefNames[i],496,y,191,53,23,"E0EBEA");
+            var percent=T(Mathf.RoundToInt(Pref(i)*100)+"%",1002,y,102,53,21,"E0EBEA",true);
+            var parent=root;
+            root=Box(prefNames[i],680,y,311,53);
+            var track=Art(null,-1,0,0,311,53,"FFFFFF00");track.raycastTarget=true;
+            Art(null,-1,0,25,311,4,"5E7776");
+            var rail=Box("Rail",8,0,295,53);root=rail;
+            var knob=Art(null,-1,0,0,16,23,"BAD1C9").rectTransform;
+            knob.pivot=new Vector2(.5f,.5f);knob.anchoredPosition=Vector2.zero;
+            var slider=rail.parent.gameObject.AddComponent<Slider>();
+            slider.transition=Selectable.Transition.None;slider.minValue=id==0 ? .5f : 0;slider.maxValue=1;
+            slider.handleRect=knob;slider.value=Pref(id);
+            slider.onValueChanged.AddListener(value=>{
+                PlayerPrefs.SetFloat(save+"vol"+id,value);ApplyPrefs();
+                percent.text=Mathf.RoundToInt(value*100)+"%";
+            });
+            root=parent;
         }
         B(U73("ui038"),530,510,540,()=>Screen.fullScreen=!Screen.fullScreen,53,25,3);
         B(L("Rai013")+(fast?"快速":"標準"),530,571,540,()=>{fast=!fast;PlayerPrefs.SetInt(save+"speed",fast?1:0);Settings();},53,25,3);
@@ -32,13 +45,13 @@ namespace RainSevenThree {
         B(U73("ui005"),660,726,280,Menu,60,26,3);back=Menu;
     }
     void Field(){
-        Begin(fields,0);back=Night;
+        Begin(fields,0);back=Night;Brief(96,115,928,620);
         T(U73("ui039"),151,153,710,100,50);
         void Travel(int i){location=i;mask=0;Explore();}
-        B(U73("ui040"),143,297,370,()=>Travel(1),73,30,3);
-        if(s.day>=rules.roadDay)B(U73("ui041"),143,390,370,()=>Travel(2),73,30,3);
-        if(s.day>=rules.barnDay&&!s.Has("saved")&&(s.Has("E3")||s.Has("track")||s.Has("trap")))B(U73("ui042"),143,483,370,()=>Travel(3),73,30,3);
-        B(U73("ui005"),143,603,370,Night,73,27,3);
+        Link(U73("ui040"),143,297, 650,()=>Travel(1),23,73);
+        if(s.day>=rules.roadDay)Link(U73("ui041"),143,390, 650,()=>Travel(2),23,73);
+        if(s.day>=rules.barnDay&&!s.Has("saved")&&(s.Has("E3")||s.Has("track")||s.Has("trap")))Link(U73("ui042"),143,483, 650,()=>Travel(3),23,73);
+        Link(U73("ui005"),143,603, 650,Night,23,73);
     }
     void Place(){Begin(fields,location);SetSprite(scene.GetComponent<RawImage>(),fieldOverrides[location]);}
     void Explore(){
@@ -55,7 +68,7 @@ namespace RainSevenThree {
     void Inspect(int i){
         mask|=1<<i;
         if(location==3&&i==1){Barn();return;}
-        Place();back=Explore;Art(null,-1,0,600,1600,300,"04151DEF");
+        Place();back=Explore;Letterbox731();Brief(80,600,1440,265);
         T(L("Field"+location+i), 90,625,1380,90,32);
         if(mask!=3)B(U73("ui043"),98,750,388,Explore);
         else if(location==1){
@@ -65,23 +78,23 @@ namespace RainSevenThree {
     }
     void ReviewCard(int id,bool filing,int page){
         Begin(paper,1);var c=s.cards[id];back=()=>Board(filing,page);
-        Art(paper,2,252,61,1096,776);
-        T(c.body,362,141,889,84,36,ink);
-        string source="夜間調查",excerpt=c.body;
+        Art(null,-1,0,0,1600,900,"140F0B77");Brief(96,78,1100,744);
+        T(c.body,151,125,823,84,42,"E0EBEA");
+        string source=Skin.nightSource,excerpt=c.body;
         if(c.source>=0&&c.source<s.sessions.Count){
             source=s.sessions[c.source];int a=s.offsets[c.source],b=c.source+1<s.offsets.Count?s.offsets[c.source+1]:s.history.Count;
             excerpt=bank.questions.FirstOrDefault(q=>q.title==c.body)?.ask??c.body;
         }
-        T(U73("ui015")+c.day+" 天　／　"+source,364,226,784,50,23,ink);
+        T(U73("ui015")+c.day+" 天　／　"+source,151,223,784,50,23,"B2C6BF");
         int index=c.body.StartsWith("E")&&c.body.Length>1?c.body[1]-'0':0;
-        if(index>0&&index<7){excerpt=bank.details[index];Art(proofImages[index],-1,1060,120,126,126);}excerpt+="\n\n比對訪談與文件，資料不足可保留待查。判斷日後可改。";if(index>0&&index<exhibits.Length&&exhibits[index])SetSprite(Art(null,-1,1070,108,163,160),exhibits[index]);
-        var scroll=ScrollArea(360,304,884,311,315);
-        var words=T(excerpt,0,0,854,315,24,ink);words.enableAutoSizing=false;words.alignment=TMPro.TextAlignmentOptions.TopLeft;
+        if(index>0&&index<7){excerpt=bank.details[index];Art(proofImages[index],-1,1000,120,126,126);}excerpt+="\n\n"+Skin.assess;if(index>0&&index<exhibits.Length&&exhibits[index])SetSprite(Art(null,-1,985,108,163,160),exhibits[index]);
+        var scroll=ScrollArea(151,304,884,311,315);
+        var words=T(excerpt,0,0,854,315,24,"E0EBEA");words.enableAutoSizing=false;words.alignment=TMPro.TextAlignmentOptions.TopLeft;
         float total=words.GetPreferredValues(excerpt,854,100000).y+25;
         root.sizeDelta=new Vector2(884,Mathf.Max(total,315));words.rectTransform.sizeDelta=new Vector2(854,total);root=ui;
-        T(U73("ui047"),357,667,183,60,25,ink);
-        for(int n=1;n<=3;n++){int k=n;B(new[]{"","可信","存疑","待查"}[k],512+143*n,666,129,()=>{c.rating=k;if(filing)draft[id]=k;back();},60,24,1);}
-        B(U73("ui005"),1105,665,160,back,60,24,1);
+        T(U73("ui047"),151,667,183,60,25,"E0EBEA");
+        for(int n=1;n<=3;n++){int k=n;B((((filing?draft[id]:c.rating)==0?3:(filing?draft[id]:c.rating))==k?"● ":"")+new[]{"",Skin.trusted,Skin.doubt,Skin.waiting}[k],255+143*n,666,129,()=>{c.rating=k;if(filing)draft[id]=k;back();},60,24,3);}
+        B(U73("ui005"),967,665,160,back,60,24,3);
     }
  }
 }
