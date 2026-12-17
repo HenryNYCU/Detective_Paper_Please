@@ -1,0 +1,66 @@
+{
+  "rep": 70,
+  "justice": 50,
+  "curtain": -2,
+  "pressure": 80,
+  "archiveJ": 2,
+  "patrolR": 5,
+  "call": [
+    {
+      "text": "報告長官，案件目前仍在偵查中尚無定論",
+      "r": -6,
+      "j": 5,
+      "flag": "callPending",
+      "reply": "你有用心在處理嗎？你知道這樣下去後果不是你能承擔的吧"
+    },
+    {
+      "text": "長官，我會在三天內結案，以避免造成更多的資源浪費。",
+      "r": 6,
+      "j": -6,
+      "flag": "callShort",
+      "reply": "很好，我期待收到你的好消息。"
+    },
+    {
+      "text": "我這邊想請求延長偵查時間，並拒絕任何形式的干預",
+      "r": -3,
+      "j": 3,
+      "flag": "chiefDispleased",
+      "reply": "好吧你確定能順利結案就行，希望你不要忘記晚晴之於我的重要性。"
+    }
+  ],
+  "morning": "聽說探長昨天說書遠有嫌疑！",
+  "responses": [
+    {
+      "text": "公開更正",
+      "r": -2,
+      "j": 3,
+      "flag": "morningCorrected"
+    },
+    {
+      "text": "放著不管",
+      "r": -3,
+      "j": 0,
+      "flag": "morningIgnored"
+    }
+  ],
+  "hero": 55,
+  "lowJusticeEnding": "孤獨的真相",
+  "passRate": 70,
+  "warnRate": 40,
+  "carelessLimit": 4,
+  "carelessLoss": 10,
+  "checkLow": -10,
+  "checkMid": -5,
+  "leakOpinion": 3,
+  "rumorLoss": 3,
+  "core": [
+    "E1",
+    "E2",
+    "E3"
+  ],
+  "roadDay": 3,
+  "barnDay": 5,
+  "reportAlerts": true,
+  "submitted": true,
+  "rescueOverridesAlert": true
+}

@@ -1,0 +1,242 @@
+{
+  "routes": [
+    {
+      "name": "民意的英雄",
+      "shots": [
+        {
+          "scene": "crowd",
+          "text": "連署書在人群裡傳了一圈。這回，沒有人伸手接。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Crowd"
+        },
+        {
+          "scene": "chen",
+          "text": "陳柏揚被帶走。人群讓出一條路。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "lin",
+          "text": "有人走到林書遠面前，低聲說了句對不起。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "street",
+          "text": "這是你唯一一次，真相和民意站在同一邊。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        }
+      ]
+    },
+    {
+      "name": "孤獨的真相",
+      "shots": [
+        {
+          "scene": "chen",
+          "text": "陳柏揚落網。廣場上一片沉默。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "crowd",
+          "text": "你讀完最後一行。沒有人接話。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Crowd"
+        },
+        {
+          "scene": "street",
+          "text": "人群散了。沒有人向你道別。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "desk",
+          "text": "你把報告翻回第一頁。上面還是那個名字。\n蘇晚晴。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        }
+      ]
+    },
+    {
+      "name": "放虎歸山",
+      "shots": [
+        {
+          "scene": "chen",
+          "text": "陳柏揚抬起頭。\n「你有證據嗎？」",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "board",
+          "text": "你把交出去的資料重新排了一遍。\n有些空白，懷疑填不上。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "road",
+          "text": "$release",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "desk",
+          "text": "你把桌上的紙一張張收好。\n只有那張派令，還留在原處。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        }
+      ]
+    },
+    {
+      "name": "失控的審判",
+      "shots": [
+        {
+          "scene": "lin",
+          "text": "你念出林書遠的名字。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "crowd",
+          "text": "你還沒讀完報告，廣場上的人已經開始點頭。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Crowd"
+        },
+        {
+          "scene": "lin",
+          "text": "那張臉，你在辦公桌的另一端見過。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "desk",
+          "text": "調令到了。你得交出手上的案子。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        }
+      ]
+    },
+    {
+      "name": "眾口的處刑",
+      "shots": [
+        {
+          "scene": "crowd",
+          "text": "你說，現在還不能結案。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Crowd"
+        },
+        {
+          "scene": "door",
+          "text": "門外的聲音越來越近。\n你聽不清有誰還在問晚晴的下落。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "desk",
+          "text": "人群把你推離警所。桌燈還亮著。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        },
+        {
+          "scene": "car",
+          "text": "離開小鎮時，雨刷又劃過了同一片玻璃。",
+          "seconds": 8,
+          "zoom": 1.07,
+          "fade": 1.4,
+          "cue": "Rain"
+        }
+      ]
+    }
+  ],
+  "earlyJ": [
+    {
+      "scene": "door",
+      "text": "你不再等人把話說完。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    },
+    {
+      "scene": "board",
+      "text": "還有沒問完的事。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    },
+    {
+      "scene": "desk",
+      "text": "調令到了。你得交出手上的案子。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    }
+  ],
+  "earlyR": [
+    {
+      "scene": "door",
+      "text": "話還沒問完，門外的聲音已經蓋過了你。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    },
+    {
+      "scene": "desk",
+      "text": "人群把你推離警所。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    },
+    {
+      "scene": "car",
+      "text": "你離開了小鎮。",
+      "seconds": 8,
+      "zoom": 1.07,
+      "fade": 1.4,
+      "cue": "Rain"
+    }
+  ],
+  "credits": []
+}

@@ -1,0 +1,168 @@
+{
+  "title": "風向",
+  "opinion": 78,
+  "visits": [
+    {
+      "name": "陳柏揚",
+      "face": 4,
+      "lines": [
+        "現場｜陳柏揚把連署書攤在桌上。被點名的人是林書遠。",
+        "探長，大家都信不過他，這是三百人的連署。",
+        "那天我整夜巡邏，沒看到可疑的人。",
+        "書遠那天晚上情緒很不對勁，我巡邏時有注意到。",
+        "我幫你擋群眾，你專心辦案。",
+        "探長｜巡邏紀錄可以給我看嗎？那晚你是一個人？"
+      ],
+      "note": "要求逮捕的連署書",
+      "options": [
+        {
+          "text": "我會考慮大家的意見。",
+          "r": 8,
+          "j": -6,
+          "flag": "sign",
+          "reply": "這下大家可以放心了。",
+          "reaction": 0,
+          "id": "d3v1A1",
+          "sensitive": false
+        },
+        {
+          "text": "調出所有紀錄與排班表。",
+          "r": -2,
+          "j": 7,
+          "flag": "E2",
+          "reply": "十一點到一點……那兩個鐘頭怎麼是空的？我、我再找找。",
+          "reaction": 0,
+          "id": "d3v1A2",
+          "sensitive": false
+        },
+        {
+          "text": "當晚開車的人就是你吧？",
+          "r": -6,
+          "j": 3,
+          "flag": "risk",
+          "reply": "你有證據嗎？",
+          "reaction": 1,
+          "id": "d3v1A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d3v1",
+      "lineIds": [
+        "d3v1L1",
+        "d3v1L2",
+        "d3v1L3",
+        "d3v1L4",
+        "d3v1L6",
+        "d3v1L7"
+      ]
+    },
+    {
+      "name": "克萊兒",
+      "face": 0,
+      "lines": [
+        "聽說他老婆其實死了，埋在後山！",
+        "你看，這張群組截圖已經有兩百多人轉傳了！"
+      ],
+      "note": "傳聞的來源",
+      "options": [
+        {
+          "text": "請你公開更正傳聞。",
+          "r": -4,
+          "j": 6,
+          "flag": "fix",
+          "reply": "行，我會說清楚哪些是聽來的。",
+          "reaction": 0,
+          "id": "d3v2A1",
+          "sensitive": false
+        },
+        {
+          "text": "再放點風聲，就說他有嫌疑。",
+          "r": 8,
+          "j": -9,
+          "flag": "sin",
+          "reply": "這個簡單。天黑以前，整條街都會知道。",
+          "reaction": 0,
+          "id": "d3v2A2",
+          "sensitive": false
+        }
+      ],
+      "id": "d3v2",
+      "tailQuestion": "你｜你願意公開更正嗎？",
+      "lineIds": [
+        "d3v2L1",
+        "d3v2L2"
+      ]
+    },
+    {
+      "name": "老蔡",
+      "face": 2,
+      "lines": [
+        "那串鑰匙……原本有幾把來著？"
+      ],
+      "note": "警所的鑰匙串",
+      "options": [
+        {
+          "text": "我要看鑰匙登記簿。",
+          "r": -2,
+          "j": 5,
+          "flag": "key",
+          "reply": "借用欄有個簽名，你看看。",
+          "reaction": 0,
+          "id": "d3v3A1",
+          "sensitive": true
+        },
+        {
+          "text": "先放著，現在先處理民怨。",
+          "r": 4,
+          "j": -5,
+          "flag": "wait",
+          "reply": "好，我把簿子收起來。",
+          "reaction": 1,
+          "id": "d3v3A2",
+          "sensitive": false
+        }
+      ],
+      "id": "d3v3",
+      "tailQuestion": "你｜這把鑰匙最後一次是誰拿的？",
+      "lineIds": [
+        "d3v3L1"
+      ]
+    },
+    {
+      "name": "謝寶",
+      "face": 1,
+      "lines": [
+        "探長，你有沒有聽過貓唱歌？"
+      ],
+      "note": "貓叫與歌聲",
+      "options": [
+        {
+          "text": "告訴我你在哪裡聽見的。",
+          "r": -1,
+          "j": 5,
+          "flag": "lock",
+          "reply": "是舊穀倉後面！有人換了一把新鎖。",
+          "reaction": 0,
+          "id": "d3v4A1",
+          "sensitive": false
+        },
+        {
+          "text": "別鬧了。",
+          "r": 2,
+          "j": -4,
+          "flag": "wait",
+          "reply": "好啦，我去找貓。",
+          "reaction": 1,
+          "id": "d3v4A2",
+          "sensitive": false
+        }
+      ],
+      "id": "d3v4",
+      "lineIds": [
+        "d3v4L1"
+      ]
+    }
+  ],
+  "narration": "連署書貼滿公告欄。",
+  "decay": 7
+}

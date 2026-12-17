@@ -1,0 +1,133 @@
+{
+  "title": "最後一夜",
+  "opinion": 91,
+  "visits": [
+    {
+      "name": "陳柏揚",
+      "face": 4,
+      "lines": [
+        "探長，這幾天晚上你都去哪了？我怕你被村民盯上。",
+        "我陪你巡街吧，一個人太危險。"
+      ],
+      "note": "主動陪同的提議",
+      "options": [
+        {
+          "text": "不用了。把鑰匙登記簿交來。",
+          "r": -2,
+          "j": 5,
+          "flag": "risk",
+          "reply": "你打算去什麼地方？",
+          "reaction": 1,
+          "id": "d6v1A1",
+          "sensitive": true
+        },
+        {
+          "text": "假意答應，暗中跟蹤。",
+          "r": 0,
+          "j": 4,
+          "flag": "trap",
+          "reply": "那就老地方見。",
+          "reaction": 0,
+          "id": "d6v1A2",
+          "sensitive": false
+        },
+        {
+          "text": "好，一起走。",
+          "r": 4,
+          "j": -4,
+          "flag": "escort",
+          "reply": "我會一直跟著你。",
+          "reaction": 0,
+          "id": "d6v1A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d6v1",
+      "lineIds": [
+        "d6v1L1",
+        "d6v1L2"
+      ]
+    },
+    {
+      "name": "老蔡",
+      "face": 2,
+      "lines": [
+        "小吳……昨天……又借走鑰匙串……說是要去餵貓。"
+      ],
+      "note": "再次借用鑰匙",
+      "options": [
+        {
+          "text": "您願意在筆錄上簽名嗎？",
+          "r": -1,
+          "j": 5,
+          "flag": "E3",
+          "reply": "這次我記得很清楚。",
+          "reaction": 0,
+          "id": "d6v2A1",
+          "sensitive": false
+        },
+        {
+          "text": "慢慢說，我等您。",
+          "r": 1,
+          "j": 3,
+          "flag": "E3",
+          "reply": "是謝家那把。",
+          "reaction": 0,
+          "id": "d6v2A2",
+          "sensitive": false
+        },
+        {
+          "text": "這話我不能當證據。",
+          "r": 2,
+          "j": -4,
+          "flag": "wait",
+          "reply": "那……算了。",
+          "reaction": 1,
+          "id": "d6v2A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d6v2",
+      "tailQuestion": "你｜您願意在筆錄上簽名嗎？",
+      "lineIds": [
+        "d6v2L1"
+      ]
+    },
+    {
+      "name": "謝寶",
+      "face": 1,
+      "lines": [
+        "探長，我剛從穀倉回來。"
+      ],
+      "note": "最後的聲音",
+      "options": [
+        {
+          "text": "你站在哪裡聽的？",
+          "r": -1,
+          "j": 4,
+          "flag": "detail",
+          "reply": "後面的小窗，草堆旁邊。",
+          "reaction": 0,
+          "id": "d6v3A1",
+          "sensitive": false
+        },
+        {
+          "text": "下次再說。",
+          "r": 2,
+          "j": -4,
+          "flag": "wait",
+          "reply": "那我回家了。",
+          "reaction": 1,
+          "id": "d6v3A2",
+          "sensitive": false
+        }
+      ],
+      "id": "d6v3",
+      "lineIds": [
+        "d6v3L1"
+      ]
+    }
+  ],
+  "narration": "窗邊的人影始終沒有散去，其中一個腳步聲你已經熟悉。",
+  "decay": 10
+}

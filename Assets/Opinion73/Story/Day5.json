@@ -1,0 +1,132 @@
+{
+  "title": "長官駕到",
+  "opinion": 88,
+  "visits": [
+    {
+      "name": "方局長",
+      "face": -1,
+      "lines": [
+        "晚晴是我最疼的孫女。讓我看看你的案件板。"
+      ],
+      "note": "上級的指示",
+      "options": [
+        {
+          "text": "如實報告矛盾與不確定之處。",
+          "r": -4,
+          "j": 5,
+          "flag": "honest",
+          "reply": "再給你一點時間。",
+          "reaction": 0,
+          "id": "d5v1A1",
+          "sensitive": false
+        },
+        {
+          "text": "線索都指向林書遠。",
+          "r": 5,
+          "j": -6,
+          "flag": "short",
+          "reply": "那就提早交卷。",
+          "reaction": 0,
+          "id": "d5v1A2",
+          "sensitive": false
+        },
+        {
+          "text": "要求正式調閱巡邏紀錄。",
+          "r": -2,
+          "j": 3,
+          "flag": "E2",
+          "reply": "准了。你看這兩個小時的空白。",
+          "reaction": 0,
+          "id": "d5v1A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d5v1",
+      "lineIds": [
+        "d5v1L1"
+      ]
+    },
+    {
+      "name": "陳柏揚",
+      "face": 4,
+      "lines": [
+        "局長，我陪探長整夜巡邏，沒有一刻鬆懈。"
+      ],
+      "note": "陳柏揚的路線",
+      "options": [
+        {
+          "text": "對照巡邏紀錄。",
+          "r": -2,
+          "j": 6,
+          "flag": "E2",
+          "reply": "先去東邊……不，先回警所，才往東。",
+          "reaction": 0,
+          "id": "d5v2A1",
+          "sensitive": false
+        },
+        {
+          "text": "多虧你這麼熱心。",
+          "r": 5,
+          "j": -5,
+          "flag": "praise",
+          "reply": "為大家做事嘛。",
+          "reaction": 0,
+          "id": "d5v2A2",
+          "sensitive": false
+        },
+        {
+          "text": "局長，我懷疑他。",
+          "r": -6,
+          "j": 0,
+          "flag": "risk",
+          "reply": "探長，這話得有根據。",
+          "reaction": 1,
+          "id": "d5v2A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d5v2",
+      "tailQuestion": "你｜那晚你的巡邏路線能再說一次嗎？",
+      "lineIds": [
+        "d5v2L1"
+      ]
+    },
+    {
+      "name": "克萊兒",
+      "face": 0,
+      "lines": [
+        "聽說局長親自來，就是要把書遠抓走！"
+      ],
+      "note": "逮捕傳言",
+      "options": [
+        {
+          "text": "請當眾更正。",
+          "r": -4,
+          "j": 5,
+          "flag": "correct",
+          "reply": "我去跟外面的人解釋。",
+          "reaction": 0,
+          "id": "d5v3A1",
+          "sensitive": false
+        },
+        {
+          "text": "讓大家都知道吧。",
+          "r": 8,
+          "j": -9,
+          "flag": "sin",
+          "reply": "這可是一條大消息。",
+          "reaction": 0,
+          "id": "d5v3A2",
+          "sensitive": false
+        }
+      ],
+      "id": "d5v3",
+      "tailQuestion": "你｜你願意在眾人面前更正嗎？",
+      "lineIds": [
+        "d5v3L1"
+      ]
+    }
+  ],
+  "narration": "清晨，一輛黑色轎車停在警所門口。",
+  "decay": 9
+}

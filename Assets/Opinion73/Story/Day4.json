@@ -1,0 +1,152 @@
+{
+  "title": "窗外的耳朵",
+  "opinion": 85,
+  "visits": [
+    {
+      "name": "林書遠",
+      "face": 3,
+      "lines": [
+        "又過了一天。你有晚晴的消息嗎？"
+      ],
+      "note": "失蹤前的異狀",
+      "options": [
+        {
+          "text": "請交出手邊的字跡樣本。",
+          "r": -2,
+          "j": 5,
+          "flag": "hand",
+          "reply": "桌上的紙你可以拿走。",
+          "reaction": 0,
+          "id": "d4v1A1",
+          "sensitive": false
+        },
+        {
+          "text": "這一週你一定很難熬。",
+          "r": 1,
+          "j": 3,
+          "flag": "comfort",
+          "reply": "晚晴說過，那個人總是剛好出現在她下班的路上。",
+          "reaction": 0,
+          "id": "d4v1A2",
+          "sensitive": false
+        },
+        {
+          "text": "說清楚你們吵了什麼。",
+          "r": 4,
+          "j": -5,
+          "flag": "push",
+          "reply": "都說過了，是搬家的事。",
+          "reaction": 1,
+          "id": "d4v1A3",
+          "sensitive": false
+        },
+        {
+          "text": "你的說法還是有疑點。",
+          "r": 6,
+          "j": -6,
+          "flag": "cold",
+          "reply": "那你還來問我做什麼？",
+          "reaction": 1,
+          "id": "d4v1A4",
+          "sensitive": false
+        }
+      ],
+      "id": "d4v1",
+      "lineIds": [
+        "d4v1L1"
+      ]
+    },
+    {
+      "name": "沈醫生",
+      "face": 5,
+      "lines": [
+        "探長，這件事若是傳開，診所要怎麼辦？"
+      ],
+      "note": "診所訪客名單",
+      "options": [
+        {
+          "text": "請你書面作證。",
+          "r": -3,
+          "j": 5,
+          "flag": "E1",
+          "reply": "給我一枝筆。",
+          "reaction": 0,
+          "id": "d4v2A1",
+          "sensitive": false
+        },
+        {
+          "text": "我只作內部紀錄。",
+          "r": 1,
+          "j": 3,
+          "flag": "inside",
+          "reply": "謝謝你替診所著想。",
+          "reaction": 0,
+          "id": "d4v2A2",
+          "sensitive": false
+        },
+        {
+          "text": "先找書遠的破綻。",
+          "r": 4,
+          "j": -6,
+          "flag": "wait",
+          "reply": "那這份名單我收回去。",
+          "reaction": 1,
+          "id": "d4v2A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d4v2",
+      "lineIds": [
+        "d4v2L1"
+      ],
+      "tailQuestion": "你｜你願意書面作證嗎？村民會知道。"
+    },
+    {
+      "name": "老魏",
+      "face": -1,
+      "lines": [
+        "這幾天晚上，有人在你窗外站很久。腳步聲像穿皮靴。"
+      ],
+      "note": "窗外的皮靴聲",
+      "options": [
+        {
+          "text": "今晚幫我留意。",
+          "r": -1,
+          "j": 4,
+          "flag": "watch",
+          "reply": "你巡街的時候，我替你看著後門。",
+          "reaction": 0,
+          "id": "d4v3A1",
+          "sensitive": false
+        },
+        {
+          "text": "謝謝你願意告訴我。",
+          "r": 1,
+          "j": 2,
+          "flag": "thanks",
+          "reply": "你自己也要小心。",
+          "reaction": 0,
+          "id": "d4v3A2",
+          "sensitive": false
+        },
+        {
+          "text": "別嚇我，你怎麼知道？",
+          "r": 2,
+          "j": -3,
+          "flag": "wait",
+          "reply": "守墓的人，認得腳步聲。",
+          "reaction": 1,
+          "id": "d4v3A3",
+          "sensitive": false
+        }
+      ],
+      "id": "d4v3",
+      "tailQuestion": "你｜你能認出那個人嗎？",
+      "lineIds": [
+        "d4v3L1"
+      ]
+    }
+  ],
+  "narration": "幾個人貼著牆，窗邊傳來竊竊私語。",
+  "decay": 8
+}
