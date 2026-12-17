@@ -34,7 +34,7 @@ namespace RainSevenThree {
         var p=windows.Find(x=>x.id==id)??new Pane{id=id,x=Mathf.Max(105,210-(id-1)*52.4f),y=21+(id-1)*34.85f};
         windows.Remove(p);windows.Add(p);p.hidden=false;PC();
     }
-    void OnDestroy(){if(scan)Destroy(scan);foreach(var t in ramps.Values)if(t)Destroy(t);ramps.Clear();}
+    void OnDestroy(){Release733(autoSong);Release733(autoSans);if(scan)Destroy(scan);foreach(var t in ramps.Values)if(t)Destroy(t);ramps.Clear();}
     void PC(int app=0){
         if(app>0){Open(app);return;}
         bool entering=!atPC;Begin(office);atPC=true;if(entering)StartCoroutine(ZoomTerminal(view));back=()=>{journal=false;Desk();};
@@ -79,7 +79,7 @@ namespace RainSevenThree {
         Art(scan,-1,145,53,1310,749,"00170A24").uvRect=new Rect(0,0,1,187);
         T("PHOSPHOR　 /　 73",144,850,314,45,17.6f).characterSpacing+=13;
         if(!journal)B(U73("ui109"),1255,847,201,back,51,18,3);
-        if(Lesson&&entering)Toast(Absent.Length>0?HelpText():U73("ui110"));
+        
         if(journal)DrawBook(()=>PC());
         else {
             var tip=Art(paper,2,535,855,520,268);
@@ -88,6 +88,7 @@ namespace RainSevenThree {
             var corner=Hit(tip,()=>Book(()=>PC()));var at=tip.rectTransform.anchoredPosition;
             corner.enter=()=>tip.rectTransform.anchoredPosition=at+Vector2.up*14;
             corner.leave=()=>tip.rectTransform.anchoredPosition=at;
+            if(Lesson&&entering&&!windows.Any(p=>!p.hidden)){CreateThought(true);StartCoroutine(TypeTip(Absent.Length>0?HelpText():U73("ui110"),240,144));}
         }
     }
     System.Collections.IEnumerator ZoomTerminal(int token){

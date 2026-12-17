@@ -9,15 +9,17 @@ namespace RainSevenThree {
     public Sprite[] exhibits=new Sprite[7];
     int confirmWindow,location,mask;
     static readonly string[] prefNames={"亮度","主音量","背景音樂","環境聲","音效"};
-    float Pref(int i)=>PlayerPrefs.GetFloat(save+"vol"+i,1);
+    float Pref(int i)=>PlayerPrefs.GetFloat(save+"vol"+i,new float[]{1,.8f,.75f,.6f,.8f}[i]);
     RawImage dim;
     void ApplyPrefs(){
         if(!dim){root=stage;dim=Art(null,-1,0,0,1600,900);root=ui;}
-        dim.color=new Color(0,0,0,1-Pref(0));AudioListener.volume=Pref(1);
+        dim.color=Pref(0)>1?new Color(1,1,1,(Pref(0)-1)*.45f):new Color(0,0,0,1-Pref(0));AudioListener.volume=Pref(1);
         sound.SetVolumes(Pref(2),Pref(3),Pref(4));
     }
-    void Settings(){
-        Begin(titleBackdrop?titleBackdrop:fields,titleBackdrop?-1:0);Art(null,-1,0,0,1600,900,"03151CCE");Art(null,-1,496,156,608,1,"B5D4D256");
+    void Settings(){DrawSettings(false);}
+    void DrawSettings(bool paused){
+        if(paused){Clear(veil);root=veil;Shade733();}
+        else{Begin(titleBackdrop?titleBackdrop:fields,titleBackdrop?-1:0);Art(null,-1,0,0,1600,900,"03151CCE");}Art(null,-1,496,156,608,1,"B5D4D256");
         T(L("Rai012"),496,78,608,74,42,"E0EBEA").characterSpacing+=17;
         for(int i=0;i<5;i++){
             int id=i;float y=176+i*66;
@@ -31,7 +33,7 @@ namespace RainSevenThree {
             var knob=Art(null,-1,0,0,16,23,"BAD1C9").rectTransform;
             knob.pivot=new Vector2(.5f,.5f);knob.anchoredPosition=Vector2.zero;
             var slider=rail.parent.gameObject.AddComponent<Slider>();
-            slider.transition=Selectable.Transition.None;slider.minValue=id==0 ? .5f : 0;slider.maxValue=1;
+            slider.transition=Selectable.Transition.None;slider.minValue=id==0 ? .55f : 0;slider.maxValue=id==0 ? 1.35f : 1;
             slider.handleRect=knob;slider.value=Pref(id);
             slider.onValueChanged.AddListener(value=>{
                 PlayerPrefs.SetFloat(save+"vol"+id,value);ApplyPrefs();
@@ -39,14 +41,14 @@ namespace RainSevenThree {
             });
             root=parent;
         }
-        B(U73("ui038"),530,510,540,()=>Screen.fullScreen=!Screen.fullScreen,53,25,3);
-        B(L("Rai013")+(fast?"快速":"標準"),530,571,540,()=>{fast=!fast;PlayerPrefs.SetInt(save+"speed",fast?1:0);Settings();},53,25,3);
-        B(L("Rai014")+(assist?"開啟":"關閉"),530,632,540,()=>{assist=!assist;PlayerPrefs.SetInt(save+"guide",assist?1:0);Settings();},53,25,3);
-        B(U73("ui005"),660,726,280,Menu,60,26,3);back=Menu;
+        Link(U73("ui092")+(fast?"快速":"標準"),496,509,585,()=>{fast=!fast;PlayerPrefs.SetInt(save+"speed",fast?1:0);DrawSettings(paused);});
+        Link(U73("ui093")+(assist?"開啟":"關閉"),496,571,585,()=>{assist=!assist;PlayerPrefs.SetInt(save+"guide",assist?1:0);DrawSettings(paused);});
+        Link(U73("ui038"),496,633,585,()=>Screen.fullScreen=!Screen.fullScreen);
+        Link(U73("ui005"),496,695,585,paused?(Action)Resume733:Menu);root=ui;if(!paused)back=Menu;
     }
     void Field(){
         Begin(fields,0);back=Night;Brief(96,115,928,620);
-        T(U73("ui039"),151,153,710,100,50);
+        T(U73("ui039"),151,153,710,91,50);T(words733.travel,144,247,800,49,24);
         void Travel(int i){location=i;mask=0;Explore();}
         Link(U73("ui040"),143,297, 650,()=>Travel(1),23,73);
         if(s.day>=rules.roadDay)Link(U73("ui041"),143,390, 650,()=>Travel(2),23,73);
@@ -56,15 +58,20 @@ namespace RainSevenThree {
     void Place(){Begin(fields,location);SetSprite(scene.GetComponent<RawImage>(),fieldOverrides[location]);}
     void Explore(){
         Place();back=Field;
-        void Spot(int id,int x,int y,int width,int height){
-            Hit(Art(null,-1,x,y,width,height,"FFFFFF00"),()=>Inspect(id));
-            if(assist&&(mask&(1<<id))==0)StartCoroutine(Pulse(x+width/2,y+height/2,false,view));
+        if(location!=3)Rain731();
+        Art(null,-1,0,0,1600,56,"051017F5");
+        T(words733.sites[location],55,0,490,56,19);
+        Link(U73("ui005"),1360,0,208,Field,23,56);
+        for(int i=0;i<2;i++){
+            int id=i,index=(location-1)*2+i;var r=fieldAreas733[index];
+            var h=Hit(Art(null,-1,r.x,r.y,r.width,r.height,showZones733?"7FEAD638":"FFFFFF00"),()=>Inspect(id));
+            HoverTarget(h,words733.spots[index]);
+            if(assist&&(mask&(1<<id))==0)StartCoroutine(Pulse(r.center.x,r.center.y,false,view));
         }
-        if(location==1){Spot(0,92,653,420,232);Spot(1,904,506,600,374);}
-        if(location==2){Spot(0,390,507,629,385);Spot(1,1140,674,340,216);}
-        if(location==3){Spot(0,160,510,399,351);Spot(1,1150,149,412,684);}
-        B(U73("ui005"),1360,24,208,Field,58,24,3);
+        hoverBox=Art(null,-1,0,0,130,38,Skin.tooltipFill).rectTransform;root=hoverBox;
+        hoverLabel=T("",6,0,118,38,Skin.tooltipSize,"EEEEEE",true);root=ui;hoverBox.gameObject.SetActive(false);
     }
+    public Rect[] fieldAreas733={new Rect(96,648,432,243),new Rect(896,522,608,369),new Rect(384,495,688,387),new Rect(1136,675,336,216),new Rect(160,513,400,342),new Rect(1152,135,400,693)};
     void Inspect(int i){
         mask|=1<<i;
         if(location==3&&i==1){Barn();return;}
@@ -72,8 +79,8 @@ namespace RainSevenThree {
         T(L("Field"+location+i), 90,625,1380,90,32);
         if(mask!=3)B(U73("ui043"),98,750,388,Explore);
         else if(location==1){
-            B(U73("ui044"),99,750,399,()=>{s.Flag("alley");s.Flag("E1");Settle(L("Res071"),0,4);});
-            B(U73("ui045"),555,750,399,()=>{s.Flag("alley");s.Note(L("Res072"));Settle(L("Res073"),-1,0);});
+            B(U73("ui106"),99,750,399,()=>{s.Flag("alley");s.Flag("E1");Settle(L("Res071"),0,4);});
+            B(U73("ui045"),555,750,399,()=>{s.Note(L("Res072"));Settle(L("Res073"),-1,0);});
         }else B(U73("ui046"),99,750,427,()=>{s.Flag("track");s.Note(L("Res074"));if(s.Has("witness"))s.Flag("E2");Settle(L("Res075"),0,0);});
     }
     void ReviewCard(int id,bool filing,int page){

@@ -52,9 +52,9 @@ namespace RainSevenThree {
     }
     TMP_Text T(string str,float x,float y,float w,float h,float size=27,string col=cream,bool center=false){
         var t=Box("文字",x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-        var profile=atPC?terminalType:size>=40?headingType:bodyType;t.font=profile.asset?profile.asset:font;t.characterSpacing=profile.tracking;t.lineSpacing=profile.leading;t.fontStyle=profile.style;size*=Mathf.Max(.5f,profile.scale);t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=size*.7f;t.fontSizeMax=size;
+        var profile=atPC?terminalType:size>=40?headingType:bodyType;t.font=profile.asset?profile.asset:!atPC&&size>=40?Song:Sans;t.characterSpacing=profile.tracking;t.lineSpacing=profile.leading;t.fontStyle=profile.style;size*=Mathf.Max(.5f,profile.scale);t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=size*.7f;t.fontSizeMax=size;
         t.alignment=center?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;if(y==0&&h==56&&headsUpFont)t.font=headsUpFont;
-        if(journal&&journalRoot&&root.IsChildOf(journalRoot))t.font=notebookTypeface?notebookTypeface:bodyType.asset?bodyType.asset:font;
+        if(journal&&journalRoot&&root.IsChildOf(journalRoot))t.font=notebookTypeface?notebookTypeface:Song;
         t.raycastTarget=false;t.color=C(col);t.text=Caption(str);return t;
     }
     Handle Hit(Graphic a,Action action){
@@ -68,7 +68,7 @@ namespace RainSevenThree {
             a.rectTransform.anchoredPosition=new Vector2(x,-y);a.rectTransform.sizeDelta=new Vector2(w,h);
         }else a=Art(null,-1,x,y,w,h,"FFFFFF00");
         var t=T(label,x+8,y+2,w-16,h-4,size,style==1?ink:style==2?green:cream,true);
-        if(style==0||style==3){t.color=menuColor;t.characterSpacing+=6;if(menuTypeface)t.font=menuTypeface;}
+        if(style==0||style==3){t.color=menuColor;t.characterSpacing+=6;t.font=menuTypeface?menuTypeface:Song;}
         var b=Hit(a,act);var color=t.color;var normal=a.color;
         b.enter=()=>{t.color=C(style==1?"96351B":"FFFFFF");a.color=C(style==1?"B88E5229":style==2?"89D2AF38":"8BC8D326");};
         b.leave=()=>{t.color=color;a.color=normal;};return b;
@@ -115,13 +115,15 @@ namespace RainSevenThree {
     }
     void Start(){
         transition=ui.gameObject.AddComponent<CanvasGroup>();
-        ReadScript();rules=JsonUtility.FromJson<Rules>(rulesData.text);CaseState.config=rules;ApplyPrefs();pages=JsonUtility.FromJson<Archive>(sites.text).pages;
+        Init733();ReadScript();rules=JsonUtility.FromJson<Rules>(rulesData.text);CaseState.config=rules;ApplyPrefs();pages=JsonUtility.FromJson<Archive>(sites.text).pages;
         days=scripts.Select(a=>JsonUtility.FromJson<Episode>(a.text)).ToArray();
         assist=PlayerPrefs.GetInt(save+"guide",1)==1;fast=PlayerPrefs.GetInt(save+"speed")==1;
         Menu();
     }
     void Store(){PlayerPrefs.SetString(save,JsonUtility.ToJson(s));PlayerPrefs.Save();}
-    void Update(){if(s.Count>lastProof){lastProof=s.Count;var item=s.cards.LastOrDefault(c=>c.body.StartsWith("E"));if(item!=null){Toast(U73("ui048")+item.body);int n=item.body.Length>1?item.body[1]-48:0;if(n>0&&n<proofImages.Length){var parent=root;root=overlay;Art(proofImages[n],-1,378,atPC?821:78,78,78);root=parent;}}}else lastProof=s.Count;
+    void Update(){
+        if(s.Count>lastProof&&string.IsNullOrEmpty(s.end))Receipt733();
+        lastProof=s.Count;
         float dt=Time.unscaledDeltaTime;started+=dt;idle+=dt;
         overlay.GetComponent<CanvasGroup>().alpha=Mathf.Clamp01((toastTime+2-Time.unscaledTime)*3);
         bool esc=false,ok=false,paperKey=false;float x=.5f;
@@ -132,7 +134,8 @@ namespace RainSevenThree {
 #elif ENABLE_LEGACY_INPUT_MANAGER
         paperKey=Input.GetKeyDown(KeyCode.N);esc=Input.GetKeyDown(KeyCode.Escape);ok=Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Space);x=Input.mousePosition.x/Screen.width;
 #endif
-        transition.alpha=Mathf.Min(1,transition.alpha+dt*3);
+        if(veil){started-=dt;idle-=dt;if(esc)Resume733();return;}
+        transition.alpha=Mathf.Min(1,transition.alpha+dt/.65f);
         if(push&&focus){
             float f=Mathf.SmoothStep(0,1,Mathf.Clamp01(started/1.8f))*.036f;
             focus.localScale=new Vector3(1+f,1+f,1);
@@ -145,17 +148,16 @@ namespace RainSevenThree {
             scene.anchoredPosition=Vector2.Lerp(scene.anchoredPosition,new Vector2(800*(1-Skin.officeScale)-32*offset,450*(Skin.officeScale-1)),4*dt);
             foreground.anchoredPosition=Vector2.Lerp(foreground.anchoredPosition,new Vector2(800*(1-Skin.officeScale)-40*offset,450*(Skin.officeScale-1)),6*dt);
         }
-        if(hint&&!journal&&idle>6&&!Lesson){
-            var slot=idle>=60?2:idle>=30?1:0;
-            float gap=idle-(slot==2?60:slot==1?30:15);
-            hint.text=assist&&gap>=0&&gap<5?(s.briefed?hints[slot]:L("Rai025")):"";
+        if(pan&&assist&&!journal&&idleStep733<3&&idle>=15*(idleStep733+1)){
+            string help=!s.briefed?L("Rai025"):Done?U73("ui075"):Lesson?HelpText():hints[0];
+            Toast(idleStep733++==1&&s.briefed?words733.recall:help);
         }
         if(arrow&&typing){
             arrow.enabled=typed>=plainLength;
             arrow.rectTransform.anchoredPosition=new Vector2(1435,-826+5*Mathf.Sin(Time.unscaledTime*3));
         }
         if(warningLeft&&warningRight)warningLeft.color=warningRight.color=new Color(.87f,.18f,.1f,.47f+.38f*Mathf.Sin(Time.unscaledTime*3.6f));
-        if(typing){typed+=dt*(fast?95:34);typing.maxVisibleCharacters=(int)typed;}
+        if(typing&&typed<plainLength){typed+=dt/Mathf.Max(.001f,fast?fastSecondsPerChar:normalSecondsPerChar);typing.maxVisibleCharacters=(int)typed;if(typed>=plainLength)typing.text=Mark(liveText733,false);}
         if(atPC&&(Editing()||Time.frameCount<=composingFrame+1))return;
         if(paperKey&&(atPC||(pan&&hint&&s.briefed))){
             var selected=EventSystem.current?EventSystem.current.currentSelectedGameObject:null;
@@ -174,19 +176,21 @@ namespace RainSevenThree {
         bool resume=PlayerPrefs.HasKey(save);
         float y=resume?303:334;
         var title=T(L("Rai008").Replace("<b>","").Replace("</b>",""),144,y-78,910,130,86.4f);
-        title.color=captionColor;title.characterSpacing+=17;title.rectTransform.localScale=new Vector3(1,1.16f,1);
+        title.color=captionColor;title.characterSpacing+=17;title.rectTransform.localScale=new Vector3(1,1.2f,1);
         Link(U73("ui090"),144,y+204,332,()=>{if(resume)Confirm();else New();});
-        if(resume)Link(U73("ui091"),144,y+266,332,()=>{s=JsonUtility.FromJson<CaseState>(PlayerPrefs.GetString(save));Desk();});
+        if(resume)Link(U73("ui091"),144,y+266,332,()=>{s=JsonUtility.FromJson<CaseState>(PlayerPrefs.GetString(save));choice733=finalTarget=null;lastProof=s.Count;Desk();});
         Link(U73("ui050"),144,resume?y+328:y+266,332,Settings);
 #if !UNITY_EDITOR
         Link(U73("ui049"),144,770,244,()=>Application.Quit(),18,48);
 #endif
     }
     void Confirm(){
-        Begin(office);Art(paper,2,375,240,850,420);T(L("Rai015"),450,300,700,120,36,ink,true);
-        B(U73("ui051"),475,491,290,Menu,62,25,1);B(U73("ui052"),825,491,290,New,62,25,1);back=Menu;
+        Begin(office);Art(paper,3,320,125,960,650);
+        T(words733.restart,418,229,764,86,47,"E0EBEA",true);
+        T(words733.warning,418,332,764,76,27,"E0EBEA",true);
+        B(U73("ui073"),452,470,696,Menu);B(U73("ui052"),452,551,696,New);back=Menu;
     }
-    void New(){finalTarget=null;confirmWindow=0;knocked=null;s=new CaseState{r=rules.rep,j=rules.justice};proof.Clear();ResetPC();Intro(0);}
+    void New(){choice733=finalTarget=null;wire733=false;pendingOnly=false;lastProof=0;confirmWindow=0;knocked=null;s=new CaseState{r=rules.rep,j=rules.justice};proof.Clear();ResetPC();Intro(0);}
     void Intro(int i){
         if(i==3){Title();return;}var frame=introFrames!=null&&i<introFrames.Length?introFrames[i]:null;Begin(frame?frame:film,frame?-1:i);PushIn(scene);transition.alpha=0;Letterbox731();
         if(i<2)Rain731();
@@ -197,6 +201,15 @@ namespace RainSevenThree {
         B(i==2?Skin.door:Skin.forward,1390,800,154,next,55,22,3);back=Title;
     }
     void Title(){
+        if(s.day>1){
+            if(s.day==7)Begin(night,1);else Begin(fields,0);
+            Brief(96,219,928,462);
+            T(U73("ui015")+s.day+" 天　"+D.title,144,262,832,88,46,"E0EBEA").characterSpacing+=17;
+            Art(null,-1,144,355,832,1,"B5D4D256");
+            T(D.narration,144,373,832,137,25,"E0EBEA").lineSpacing+=22;
+            next=back=Desk;Link(U73("ui095"),144,542,550,Desk);
+            return;
+        }
         if(s.day==1){Begin(office);foreground.gameObject.SetActive(false);Art(null,-1,0,0,1600,900,"030811AB");}else Begin();T(U73("ui054")+s.day+"  天",400,269,800,67,29,gold,true);T(D.title,280,357,1040,133,88,cream,true).characterSpacing+=11;
         T(D.narration,250,493,1100,85,27,cream,true);
         next=Desk;B(U73("ui055"),643,603,314,Desk,68,28,3);
@@ -208,7 +221,7 @@ namespace RainSevenThree {
         s.closed=true;drawingCurtain=true;
         if(resume==(Action)Talk&&lines!=null)for(int i=lines.Count-1;i>pos;i--)if(lines[i].StartsWith("窗外｜"))lines.RemoveAt(i);
         sound.Play(Cue.Window);var diff=s.Change(rules.curtain,0);
-        if(s.end!="")Ending();else{float prior=typed;resume();if(typing)typed=prior;Toast(L("Rai023")+diff);}
+        if(s.end!="")Ending();else{float prior=typed;resume();if(typing){typed=prior;if(typed>=plainLength)typing.text=Mark(liveText733,false);typing.maxVisibleCharacters=(int)typed;}Toast(L("Rai023")+diff);}
     }
     void Desk(){
         s.nightSource=false;
@@ -226,19 +239,17 @@ namespace RainSevenThree {
         journal=false;Store();Begin(office,-1,true);Hud();sound.Play(Cue.Room);sound.Play(Cue.Interview);
         if(!s.briefed){
             Target(5,L("Sta138"),Letter);next=Letter;
-            StartCoroutine(Pulse(289,788,false,view));
+            StartCoroutine(Pulse(336,792,false,view));
         }else{
             Props();
             if(s.day>=2&&!s.closed)sound.Play(Cue.Steps);
         }
-        SetupDesk();
-        idleText="";if(assist&&s.day==2&&s.visitor==0)Toast(U73("ui057"));
-        if(Lesson){hint.text=L("Rai028")+"　"+(Absent.Length>0?HelpText():U73("ui110"));StartCoroutine(Pulse(1310,448,false,view));}
-        if(assist&&s.day==1&&s.visitor==1&&s.Has("taught")&&!s.Has("board732")){
-            s.Flag("board732");hint.text=U73("ui074");StartCoroutine(Pulse(1360,189,false,view));
+        if(!s.closed){
+            root=scene;var rainFrame=Box("Rain on glass",432,54,656,360);rainFrame.gameObject.AddComponent<RectMask2D>();
+            root=rainFrame;rainFrame.gameObject.AddComponent<CanvasGroup>().alpha=.56f;Rain731();root=ui;
         }
-        if(Done)hint.text=L("Rai026");
-        back=()=>{Store();Menu();};
+        SetupDesk();
+        idleText="";DeskTips();back=Pause733;
     }
     void Guide(){
         Begin(office);Art(paper,3,365,151,870,602);
@@ -255,7 +266,7 @@ namespace RainSevenThree {
         title.fontStyle|=FontStyles.Bold;
         var body=T(L("Rai030"),464,244,672,459,24.48f,ink);
         body.alignment=TextAlignmentOptions.TopLeft;body.lineSpacing+=14;
-        if(documentFont)note.font=title.font=body.font=documentFont;
+        note.font=title.font=body.font=documentFont?documentFont:Song;
         float bottom=Mathf.Clamp(250+body.GetPreferredValues(body.text,672,5000).y,575,706);
         next=()=>{s.briefed=true;Desk();};Plate(U73("ui061"),464,bottom,672,next);back=next;
     }
@@ -289,8 +300,8 @@ namespace RainSevenThree {
         bool choice=bridge||pos>=lines.Count;
         string raw=choice?"":lines[pos];int sep=raw.IndexOf('｜');string speaker=sep<0?guest.name:raw.Substring(0,sep);
         if(speaker=="探長")speaker="你";int face=speaker=="陳柏揚"?4:guest.face;
-        Begin(office);foreground.gameObject.SetActive(false);if(speaker!="現場"&&speaker!="門外"&&speaker!="窗外")Portrait(face,choice);else if(speaker=="門外")Art(guests,5,96,126,144,216,"050C1194");else if(speaker=="窗外"&&!s.closed)Art(guests,5,560,270,144,216,"050C11D9");
-        back=PauseVisit;
+        Begin(office);foreground.gameObject.SetActive(false);if(speaker!="現場"&&speaker!="門外"&&speaker!="窗外")Portrait(face,choice);else if(speaker=="門外")Voice733(doorVoice733,"050C1194");else if(speaker=="窗外"&&!s.closed)Voice733(windowVoice733,"050C11D9");
+        back=Pause733;
         Hud();
         int top=choice&&(bridge?guest.bridge.Length:guest.options.Length)>3?529:603;
         Art(null,-1,80,top+5,1440,873-top,"060812B0");
@@ -299,7 +310,7 @@ namespace RainSevenThree {
         if(!choice)Hit(Art(null,-1,0,0,1600,900,"FFFFFF00"),()=>next?.Invoke());
         hoverBox=Art(null,-1,0,0,100,38,Skin.tooltipFill).rectTransform;
         root=hoverBox;hoverLabel=T("",6,0,88,38,Skin.tooltipSize,"EEEEEE",true);root=ui;hoverBox.gameObject.SetActive(false);
-        if(!s.closed)HoverTarget(Hit(Art(null,-1,944,72,192,387,"FFFFFF00"),()=>CloseWindow(Talk)),Skin.objects[1]);
+        if(!s.closed)HoverTarget(Hit(Art(null,-1,visitCurtain733.x,visitCurtain733.y,visitCurtain733.width,visitCurtain733.height,showZones733?"7FEAD638":"FFFFFF00"),()=>CloseWindow(Talk)),Skin.objects[1]);
         T(choice?Skin.question:speaker=="現場"?"":speaker=="老魏"?"老魏（守墓人）":speaker,144,top+21,choice?240:1170,54,27,"E3AF89").characterSpacing+=13;
         if(bridge){
             int index=0;
@@ -316,9 +327,9 @@ namespace RainSevenThree {
             }
         }else{
             string body=raw.Substring(sep+1);
-            plainLength=body.Length;typing=T(Mark(body,false),144,top+81,1312,143,Skin.bodySize);typing.alignment=TextAlignmentOptions.TopLeft;typing.lineSpacing+=16;typing.maxVisibleCharacters=0;
+            liveText733=body;plainLength=body.Length;typing=T(body,144,speaker=="現場"?top+39:top+81,1312,143,Skin.bodySize);typing.alignment=TextAlignmentOptions.TopLeft;typing.lineSpacing+=16;typing.maxVisibleCharacters=0;
             sound.Play(Cue.Talk);next=()=>{
-                if(typed<body.Length){typed=1000;typing.maxVisibleCharacters=1000;return;}
+                if(typed<body.Length){typed=plainLength;typing.text=Mark(body,false);typing.maxVisibleCharacters=int.MaxValue;return;}
                 if(!s.closed&&s.day>=2&&(body.Contains("穀倉")||body.Contains("鑰匙"))){
                     s.Flag("overheard");if(s.day==6)s.Flag("alert");
                 }
@@ -336,16 +347,10 @@ namespace RainSevenThree {
             if(assist&&s.day==1&&pos==0&&s.visitor==0)T(Skin.first,121,830,1200,34,17);
         }
     }
-    TMP_Text arrow;int plainLength;
-    void PauseVisit(){
-        Begin(office);back=Talk;Art(paper,3,352,183,896,530);
-        T(U73("ui063"),500,271,600,85,40,gold,true);
-        B(U73("ui064"),525,400,550,Talk);
-        B(L("Rai056"),525,505,550,()=>{s=JsonUtility.FromJson<CaseState>(PlayerPrefs.GetString(save));Desk();});
-    }
+    string liveText733;TMP_Text arrow;int plainLength;
     void Choose(Answer a){
         s.history.Add("D"+s.day+"  你｜"+a.text);
-        string diff=s.Resolve(a);if(s.end!=""){Ending();return;}
+        if(a.flag=="sin")s.Flag("memory733:"+s.history.Count);string diff=s.Resolve(a);if(s.end!=""){Ending();return;}
         if((guest.id=="d3v1"||guest.id=="d5v2")&&a.flag=="risk"&&s.Count>=3){ReportOpening();return;}
         if(s.day==4&&s.visitor==0&&s.Has("hurt"))a=new Answer{text=a.text,flag=a.flag,reply=L("Rai038"),reaction=1};
         expression=a.reaction==1?1:0;answered=true;

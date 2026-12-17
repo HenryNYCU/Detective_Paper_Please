@@ -32,7 +32,7 @@ namespace RainSevenThree {
         var a=Art(Ramp("8BC8D31F","8BC8D300"),-1,x,y,width,height,"FFFFFF00");
         var line=Art(null,-1,x-6,y+height*.5f,22,1.5f,"FFFFFF00");
         var t=T(label,x+28,y,width-36,height,size);
-        if(menuTypeface)t.font=menuTypeface;
+        t.font=menuTypeface?menuTypeface:Song;
         t.characterSpacing+=12;t.color=menuColor;
         var b=Hit(a,press);var at=t.rectTransform.anchoredPosition;
         b.enter=()=>{a.color=line.color=t.color=Color.white;t.rectTransform.anchoredPosition=at+Vector2.right*7;};

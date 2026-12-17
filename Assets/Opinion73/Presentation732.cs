@@ -41,7 +41,7 @@ namespace RainSevenThree {
         return Absent.Length==0?Skin.pair:string.Format(Skin.missing,Absent);
     }
     void TrackPointer(){
-        if(thought)thought.enabled=hint&&!journal&&!string.IsNullOrEmpty(hint.text);
+        if(thought&&hint){hint.enabled=!journal;thought.enabled=!journal&&!string.IsNullOrEmpty(hint.text);}
         if(!hoverBox)return;
         hoverBox.gameObject.SetActive(!journal&&hovered!=null);
         if(journal||hovered==null)return;
@@ -66,9 +66,7 @@ namespace RainSevenThree {
         h.leave=()=>{if(hovered==label)hovered=null;};
     }
     void SetupDesk(){
-        thought=Art(Ramp("041018F4","041018D9"),-1,207,710,1186,110);
-        hint=T("",229,714,1142,102,23,"E6EEE8",true);
-        thought.enabled=false;
+        CreateThought(false);
         var circle=Art(Disc(),-1,1541,832,50,50,"081419DD");
         T("？",1541,832,50,50,20,"EEEADB",true);
         var help=Hit(circle,Guide);

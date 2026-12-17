@@ -25,8 +25,8 @@ namespace RainSevenThree {
         new Prop("筆記",620,632,432,244),new Prop("終端機",1211,311,461,374)
     };
     public Color[] grades;
-    public bool useWebTargets=true;
-    public Rect[] webTargets={
+    [HideInInspector] public bool useWebTargets=true;
+    [HideInInspector] public Rect[] webTargets={
         new Rect(48,117,336,396),new Rect(416,90,784,414),new Rect(1264,135,352,180),
         new Rect(49,353,291,176),new Rect(384,531,320,207),new Rect(208,747,368,153),
         new Rect(656,711,368,189),new Rect(1136,324,496,378)
@@ -77,19 +77,18 @@ namespace RainSevenThree {
         }
     }
     void Target(int i,string label,Action action){
-        var p=props[i];var r=p.area;root=i<3?scene:foreground;
-        if(!p.replacement&&useWebTargets&&webTargets!=null&&webTargets.Length>i)r=webTargets[i];
-        var hit=Hit(Art(null,-1,r.x,r.y,r.width,r.height,"FFFFFF00"),()=>{if(!journal)action();});
-        hit.name=p.name;
-        HoverTarget(hit,i==0&&Done?Skin.night:i==5&&!s.briefed?Skin.sealedLabel:i==1&&s.closed?Skin.shut:Skin.objects[i]);
+        var r=new[]{door733,curtain733,board733,default(Rect),phone733,letter733,book733,pc733,knob733}[i];
         root=ui;
+        var hit=Hit(Art(null,-1,r.x,r.y,r.width,r.height,showZones733?"7FEAD638":"FFFFFF00"),()=>{if(!journal&&!veil)action();});
+        hit.name="Hit "+label;
+        HoverTarget(hit,(i==0||i==8)&&Done?Skin.night:i==8?words733.knob:i==5&&!s.briefed?Skin.sealedLabel:i==1&&s.closed?Skin.shut:Skin.objects[i]);
     }
     void Props(){
         void Door(){journal=false;if(Done)Night();else StartCoroutine(AnswerDoor());}
         Target(0,Done?L("Sta132"):L("Sta133"),Door);
         Target(1,s.closed?"已拉上窗簾":L("Sta134"),()=>CloseWindow(Desk));
         Target(2,L("Sta135"),()=>Board(false));
-        Target(3,L("Sta136"),Letter);
+        Target(8,words733.knob,Door);
         Target(4,L("Sta137"),Phone);
         Target(5,L("Sta138"),Letter);
         Target(6,L("Sta139"),()=>Book(Desk));
@@ -107,20 +106,20 @@ namespace RainSevenThree {
     }
     IEnumerator Pulse(float x,float y,bool door,int token){
         var prev=root;root=ui;
-        var ring=T("○",x-70,y-70,140,140,112,cream,true);ring.enabled=false;
+        var ring=Box("Ripple",x-80,y-80,160,160).gameObject.AddComponent<Ripple733>();ring.raycastTarget=false;ring.enabled=false;
         RawImage slab=null;
         if(door){
             root=scene;slab=Art(office,-1,0,0,370,556);
             slab.uvRect=new Rect(0,1-556f/954,370f/1696,556f/954);slab.color=scene.GetComponent<RawImage>().color;slab.enabled=false;
         }
         root=prev;
-        yield return new WaitForSecondsRealtime(door&&s.day==1&&s.visitor==1?12f:.45f);
+        if(door)yield return new WaitForSecondsRealtime(s.day==1&&s.visitor==1?16f:.55f);while(veil&&token==view)yield return null;
         if(token!=view||!ring){if(door)knocked=null;yield break;}
         if(door)sound.Play(Cue.Knock);
         ring.enabled=true;
-        for(float t=0;token==view&&ring&&t<2.7f;t+=Time.unscaledDeltaTime){
-            float u=Mathf.Repeat(t,.9f)/.9f;
-            ring.fontSizeMax=ring.fontSizeMin=ring.fontSize=28+u*81;
+        for(float t=0;token==view&&ring&&t<3.45f;t+=veil?0:Time.unscaledDeltaTime){
+            float u=Mathf.Repeat(t,1.15f)/1.15f;
+            ring.radius=Mathf.Lerp(4.8f,79.2f,1-(1-u)*(1-u));ring.SetVerticesDirty();
             ring.color=new Color(.85f,.89f,.87f,1-u);
             if(slab){
                 slab.enabled=t<.63f;
@@ -138,7 +137,7 @@ namespace RainSevenThree {
         Meet();transition.alpha=0;
     }
     void Phone(){
-        Begin(office);back=Desk;sound.Play(Cue.Phone);
+        Begin(office);next=back=Desk;sound.Play(Cue.Phone);
         Art(paper,2,365,179,870,536);T(L("Sta147")+s.day,484,270,683,69,41,ink);
         T(D.narration+"\n\n"+(Done?L("Sta148"):L("Sta149")+D.visits[s.visitor].name),486,352,655,183,29,ink);
         B(U73("ui001"),642,585,316,Desk,62,25,1);
@@ -149,8 +148,16 @@ namespace RainSevenThree {
         Art(Ramp("030A11AD","030A1100"),-1,0,56,980,844);
         actor=Art(id<3?faces:guests,id<3?id+expression*3:id-3,400,54,800,810);
         SetSprite(actor,expression==1&&slot.upset?slot.upset:slot.normal);
+        if(pos==0&&guest!=null&&!choice)StartCoroutine(Enter733(actor,view));
         if(slot.animation)actor.gameObject.AddComponent<Animator>().runtimeAnimatorController=slot.animation;
 
+    }
+    IEnumerator Enter733(RawImage image,int token){
+        var col=image.color;
+        for(float t=0;image&&view==token&&t<.42f;t+=veil?0:Time.unscaledDeltaTime){
+            image.color=new Color(col.r,col.g,col.b,col.a*t/.42f);yield return null;
+        }
+        if(image&&view==token)image.color=col;
     }
     IEnumerator ExitVisit(){
         leaving=true;sound.Play(Cue.Exit);next=back=null;typing=null;
@@ -160,7 +167,7 @@ namespace RainSevenThree {
             yield return null;
         }
         transition.blocksRaycasts=true;leaving=false;
-        s.Flag(guest.id);s.Note(guest.note);if(guest.id=="d2v3"){s.Note("隔天報案");s.Note("焚燒草稿");}s.visitor++;Desk();if(assist&&s.day==1&&s.visitor==2&&!s.Has("board732")){StartCoroutine(Pulse(1410,180,false,view));Toast(U73("ui002"));}else Toast(L("Sta151")+guest.name+L("Sta152"));
+        s.Flag(guest.id);s.Note(guest.note);if(guest.id=="d2v3"){s.Note("隔天報案");s.Note("焚燒草稿");}s.visitor++;Desk();if(!(assist&&s.day==1&&s.visitor==1))Toast(L("Sta151")+guest.name+L("Sta152"));
 
     }
  }
