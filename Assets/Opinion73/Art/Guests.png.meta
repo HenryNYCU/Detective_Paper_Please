@@ -309,15 +309,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      Guests_0: -7660454188700639746
-      Guests_1: 1495191025314793930
-      Guests_2: -8733847652125760638
-      Guests_3: -1313122396487754076
-      Guests_4: -254867614635953121
-      Guests_5: -9075052781588798775
-      Guests_6: -4882166528001717616
-      Guests_7: 7214331240880270609
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
