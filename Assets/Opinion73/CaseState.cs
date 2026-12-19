@@ -30,6 +30,10 @@ namespace RainSevenThree {
         if(!cards.Any(c=>c.body==s))cards.Add(new Card{body=s,day=day,source=nightSource?-1:sessions.Count-1});
     }
     public void Flag(string f){
+        // Ignore absent flags. Day 2's existing telephone choice must work whether
+        // the caller uses Resolve(a) or calls Flag(a.flag) directly.
+        if(string.IsNullOrEmpty(f))return;
+        if(f=="callShort"&&day==2)shortDay=3;
         if(Has(f))return;
         flags.Add(f);
         if(f.Length==2&&f[0]=='E'&&f[1]>='1'&&f[1]<='6') Note(f+"  "+Evidence[f[1]-'0']);
@@ -37,6 +41,7 @@ namespace RainSevenThree {
         if(f=="help")Note("陳柏揚主動代班");
         if(f=="clear")Note("老蔡頭痛，小揚代班");
         if(f=="bottle")Note("空瓶｜缺少對帳紀錄");if(f=="witness")Note("守夜紀錄");if(f=="doubt")Note("守夜紀錄｜可信度存疑");if(f=="gift")Note("匿名禮物");
+        // Keep the original E3 assembly rule exactly.
         if(Has("key")&&(Has("trust")||Has("lock")))Flag("E3");
     }
     public string Change(int a,int b){
@@ -46,7 +51,7 @@ namespace RainSevenThree {
         return (r==u?"":"聲譽 "+(r-u).ToString("+0;-0")+"   ")+(j==v?"":"公正 "+(j-v).ToString("+0;-0"));
     }
     public string Resolve(Answer a){
-        if(a.flag=="risk"&&Count<3)Flag("alert");
+        if(a.flag=="risk"&&!config.core.All(k=>Has(k)))Flag("alert");
         if(a.flag=="short")shortDay=6;
         if(!closed&&day>1){
             if(day<=3&&!leaked)bonus=config.leakOpinion;
@@ -54,11 +59,13 @@ namespace RainSevenThree {
             if(a.sensitive){Flag("overheard");if(day==6)Flag("alert");}
             leaked=true;
         }
-        bool contradict=Has("E4")&&new[]{"sign","sin","push","cold","waitHusband","short"}.Contains(a.flag)
+        // Day 2's revised accusation merges the old cold/hurt choices into hurt.
+        // Keep the same contradiction threshold/penalty, include that merged flag.
+        bool contradict=Has("E4")&&new[]{"sign","sin","push","cold","hurt","waitHusband","short"}.Contains(a.flag)
             || Has("E2")&&new[]{"praise","escort"}.Contains(a.flag);
         int penalty=contradict&&++careless==config.carelessLimit?config.carelessLoss:0;
 
-        Flag(a.flag);return Change(a.r,a.j-penalty)+(penalty==10?"  筆錄矛盾":"");
+        Flag(a.flag);return Change(a.r,a.j-penalty)+(penalty==config.carelessLoss&&penalty>0?"  筆錄矛盾":"");
     }
     public void Judge(string who,List<string> proof){
         if(who=="陳柏揚"&&((Has("saved")&&config.rescueOverridesAlert)||!Has("alert"))&&config.core.All(k=>config.submitted?proof.Contains(k):Has(k)))

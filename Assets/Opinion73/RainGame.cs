@@ -214,7 +214,10 @@ namespace RainSevenThree {
         T(D.narration,250,493,1100,85,27,cream,true);
         next=Desk;B(U73("ui055"),643,603,314,Desk,68,28,3);
     }
-    bool Done=>s.visitor>=D.visits.Length-(s.shortDay==s.day?1:0);
+    // If the optional Day 5 guest is unavailable, a shortened day still removes
+    // one of the actual remaining visits rather than an already-skipped slot.
+    bool Done=>s.visitor>=D.visits.Length-(s.shortDay==s.day?1:0)-
+        (s.day==5&&s.shortDay==s.day&&(!s.Has("trust")||s.Has("alert")||s.Has("saved"))?1:0);
     string Outside=>s.closed?Skin.closed:s.day==1?L("Rai019"):s.day<=3?L("Rai020"):s.day<=5?L("Rai021"):L("Rai022");
     void CloseWindow(Action resume){
         if(s.closed)return;if(s.day==1){Toast(L("Rai019"));return;}if(confirmWindow!=s.day){confirmWindow=s.day;Toast(U73("ui056"));return;}
@@ -227,6 +230,7 @@ namespace RainSevenThree {
         s.nightSource=false;
         if(s.end!=""){Ending();return;}
         if(s.day==7){ReportOpening();return;}
+        SkipScriptVisitors733();
         if(s.day==4&&s.Has("leak3")&&!s.Has("morningCorrected")&&!s.Has("morningIgnored")){
             Begin(office);Hud();Art(paper,3,371,199,858,498);
             T(rules.morning,439,254,720,128,35);
@@ -271,39 +275,138 @@ namespace RainSevenThree {
         next=()=>{s.briefed=true;Desk();};Plate(U73("ui061"),464,bottom,672,next);back=next;
     }
     Visit guest;List<string> lines;int pos;bool answered,limited;
+    // Story compatibility: skip inaccessible repeat interviews before the desk is drawn.
+    void SkipScriptVisitors733(){
+        while(!Done){
+            string id=D.visits[s.visitor].id;
+            bool skip=(id=="d4v1"&&s.Has("hurt"))||(id=="d4v3"&&s.Has("silent"))||
+                (id=="d5v4"&&(!s.Has("trust")||s.Has("alert")||s.Has("saved")));
+            if(!skip)break;
+            s.visitor++;
+        }
+    }
+
+    // Filter options once, before choosing the layout or opening an answer screen.
+    List<Answer> ScriptAnswers733(){
+        var result=new List<Answer>();
+        if(guest.options==null)return result;
+        foreach(var a in guest.options){
+            if((s.day==4&&s.visitor==1&&s.Has("refuse")&&a.flag=="E1")||
+               (a.flag=="trap"&&!s.Has("E6"))||(limited&&result.Count>=2))continue;
+            // No physical gifts are produced on the branch where they were not brought.
+            if(guest.id=="d4v1"&&a.flag=="hand"&&!s.Has("E4"))continue;
+            if(guest.id=="d3v4"&&!s.Has("trust")&&a.flag=="lock"){
+                if(s.Has("laugh")){
+                    result.Add(new Answer{text="好，那就說說你的笑話吧。",r=0,j=0,flag="wait",
+                        reply="青蛙為什麼不戴安全帽？因為牠會跳！嘻嘻！",reaction=0});
+                    continue;
+                }
+                if(s.Has("shut")){
+                    result.Add(new Answer{text="謝寶，上次對不起。你看到的事情，我想認真聽一次。",
+                        r=a.r-2,j=a.j,flag=a.flag,reply="真的嗎？那我就跟你說喔！/"+
+                        "我今天早上去舊穀倉看貓咪，門口的鎖變成亮晶晶的新鎖了！",reaction=0});
+                    continue;
+                }
+            }
+            result.Add(a);
+        }
+        return result;
+    }
+
+    // Called after the last line, not simply when the visit opens.
+    void FinishScriptNoChoice733(){
+        if(guest.options!=null&&guest.options.Length>0)return;
+        if(guest.id=="d4v2"){
+            // Records alone are not proof of possession of the physical bottle.
+            s.Flag("ledger");
+            if(s.Has("bottle")||s.Has("E1"))s.Flag("E1");
+        }
+    }
+    // A complete case needs the three core groups, not any three auxiliary cards.
+    bool CoreReady733()=>rules.core.All(k=>s.Has(k));
     void Meet(){
+        SkipScriptVisitors733();
+        if(Done){Desk();return;}
         journal=false;s.sessions.Add("D"+s.day+" "+D.visits[s.visitor].name);s.offsets.Add(s.history.Count);guest=D.visits[s.visitor];lines=new List<string>(guest.lines);pos=0;answered=limited=false;
         sound.Play(Cue.Door);string penalty="";expression=0;bridgeTaken=false;
         switch(int.Parse(guest.id.Substring(1,1))*10+int.Parse(guest.id.Substring(3))-1){
             case 30:if(s.Has("leak2"))lines.Insert(Math.Min(4,lines.Count),L("Rai031"));break;
             case 31:if(s.Has("trace")){lines.Add(L("Rai032"));s.Flag("E5");}
-                else if(s.Has("offend"))lines.Add(L("Rai033"));break;
+                else lines.Add(L("Rai033"));break;
             case 32:lines.Add(s.Has("clear")?L("Rai034"):L("Rai035"));break;
             case 33:lines.Add(s.Has("trust")?L("Rai036"):L("Rai037"));break;
             case 40:if(s.Has("hurt"))lines=new List<string>{L("Rai038")};
-                else if(s.Has("E4"))lines.Add(L("Rai039"));break;
-            case 41:if(s.Has("refuse"))lines.Add(L("Rai040"));else if(s.Has("ledger"))lines.Insert(0,L("Rai041"));break;
-            case 51:if(s.Has("overheard")){lines.Add(L("Rai042"));s.Flag("E6");}break;
-            case 50:limited=s.Rate<rules.warnRate;penalty=s.Change(0,limited?rules.checkLow:s.Rate<rules.passRate?rules.checkMid:0);
-                lines.Add("歸檔率 "+s.Rate+"%。"+(limited?L("Rai043"):s.Rate<rules.passRate?L("Rai044"):L("Rai045")));break;
+                else if(s.Has("E4")){lines.Add(L("Rai039"));lines.Add("窗外｜……他把卡片拿出來了……");}break;
+            case 41:{
+                bool haveBottle=s.Has("bottle")||s.Has("E1");
+                if(haveBottle){
+                    lines.Add("探長｜我在診所後巷找到這個藥瓶，可是上面的標籤被撕掉了。");
+                    lines.Add("探長｜你能幫我看看這是哪種藥物嗎？");
+                    lines.Add("我看看……雖然標籤已經被撕掉，但是藥瓶底部刻有藥品批號。");
+                    lines.Add("現場｜沈醫生戴上眼鏡，把藥瓶湊近燈光轉了一圈。");
+                    lines.Add("窗外｜傳來一陣極輕的皮鞋停駐聲，接著是紙張摩擦聲。");
+                    lines.Add("藥瓶底部的批號確實是我們診所的鎮靜劑。");
+                }else{
+                    lines.Add("探長｜目前想先核對案發前後的藥品領用紀錄。");
+                }
+                lines.Add("讓我看看前後幾天的藥品紀錄……咦？怎麼會？");
+                lines.Add(L("Rai041"));
+                lines.Add("窗外｜傳來壓低的紙張翻動聲。");
+                lines.Add("我本來以為只是巧合，但現在看來……");
+                lines.Add("探長｜這筆紀錄對釐清案情很關鍵。沈醫生，可以請你讓我複印一份，用來作內部調查參考嗎？");
+                lines.Add("沒問題，希望能快點找到晚晴。");
+                break;
+            }
+            case 50:{
+                // Keep archival calculation, thresholds and low-archive option limit.
+                int rate=s.Rate;limited=rate<rules.warnRate;
+                penalty=s.Change(0,limited?rules.checkLow:rate<rules.passRate?rules.checkMid:5);
+                lines.Add("現場｜歸檔率 "+rate+"%。");
+                lines.AddRange((limited?L("D5AuditLow"):rate<rules.passRate?L("D5AuditMid"):L("D5AuditHigh")).Split('/'));
+                break;
+            }
+            case 51:{
+                if(s.Has("help"))lines.AddRange(L("D5ChenConflict").Split('/'));
+                else lines.AddRange(L("D5ChenDuty").Split('/'));
+                if(s.Has("overheard")){
+                    lines.AddRange(L("D5ChenLeak").Split('/'));
+                }else lines.Add(L("D5ChenNoLeak"));
+                break;
+            }
             case 52:if(s.Has("rumor4"))lines.Insert(0,L("Rai046"));break;
             case 60:if(s.Has("rumor5")&&!s.Has("correct")){lines.Insert(0,L("Rai047"));penalty=s.Change(-rules.rumorLoss,0);}break;
-            case 62:lines.Add(s.Has("alert")?L("Rai048"):L("Rai049"));break;
+            case 62:lines.AddRange((s.Has("alert")?L("D6BaoGone"):L("D6BaoAlive")).Split('/'));break;
         }
         if(s.closed)lines.RemoveAll(t=>t.StartsWith("窗外｜"));
         if(!string.IsNullOrEmpty(guest.tailQuestion)&&!(guest.id=="d4v2"&&s.Has("refuse")))lines.Add(guest.tailQuestion);if(s.end!=""){Ending();return;}Talk();Toast(penalty);
     }
     void Talk(){
         if(leaving)return;
-        if(pos==lines.Count&&answered){StartCoroutine(ExitVisit());return;}
+        if(pos>=lines.Count&&answered){
+            FinishScriptNoChoice733();
+            if(guest.id=="d5v2"&&s.Has("earlySearch5")&&!s.Has("alert")&&CoreReady733()){
+                // Close the visit and use the existing night scene for the immediate search.
+                s.Flag(guest.id);s.Note(guest.note);
+                s.visitor=D.visits.Length;s.nightSource=true;location=3;mask=0;
+                Store();Barn();return;
+            }
+            StartCoroutine(ExitVisit());return;
+        }
         bool bridge=!bridgeTaken&&guest.bridge!=null&&guest.bridge.Length>0&&pos==guest.pauseAt;
+        var available=pos>=lines.Count?ScriptAnswers733():new List<Answer>();
+        // Never display an empty answer panel, even if all answers were filtered out.
+        if(!bridge&&pos>=lines.Count&&available.Count==0){
+            answered=true;
+            if(guest.tail!=null)lines.AddRange(guest.tail.Where(line=>!s.closed||!line.StartsWith("窗外｜")));
+            Talk();return;
+        }
         bool choice=bridge||pos>=lines.Count;
         string raw=choice?"":lines[pos];int sep=raw.IndexOf('｜');string speaker=sep<0?guest.name:raw.Substring(0,sep);
         if(speaker=="探長")speaker="你";int face=speaker=="陳柏揚"?4:guest.face;
-        Begin(office);foreground.gameObject.SetActive(false);if(speaker!="現場"&&speaker!="門外"&&speaker!="窗外")Portrait(face,choice);else if(speaker=="門外")Voice733(doorVoice733,"050C1194");else if(speaker=="窗外"&&!s.closed)Voice733(windowVoice733,"050C11D9");
+        Begin(office);foreground.gameObject.SetActive(false);if(speaker!="現場"&&speaker!="門外"&&speaker!="窗外"&&speaker!="方局長"&&guest.name!="方局長")Portrait(face,choice);else if(speaker=="門外")Voice733(doorVoice733,"050C1194");else if(speaker=="窗外"&&!s.closed)Voice733(windowVoice733,"050C11D9");
         back=Pause733;
         Hud();
-        int top=choice&&(bridge?guest.bridge.Length:guest.options.Length)>3?529:603;
+        int top=choice&&(bridge?guest.bridge.Length:available.Count)>3?529:603;
         Art(null,-1,80,top+5,1440,873-top,"060812B0");
         Art(dialogueFill?dialogueFill:Ramp("06151CF7","0B1B20F2"),-1,80,top,1440,873-top);
         Art(null,-1,80,top,1440,1.5f,"9BB7B4AA");
@@ -319,8 +422,7 @@ namespace RainSevenThree {
             },22,76);
         }else if(choice){
             int n=0;
-            foreach(var a in guest.options){
-                if((s.day==4&&s.visitor==1&&s.Has("refuse")&&a.flag=="E1")||(a.flag=="trap"&&!s.Has("E6"))||(limited&&n>=2))continue;
+            foreach(var a in available){
                 int row=n++;
                 Art(null,-1,406,top+88+row*79,1048,1,"FFFFFF26");
                 T((row+1).ToString("00"),424,top+12+row*79,54,75,20,"CE926B");Link(a.text,467,top+12+row*79,980,()=>Choose(a),22,75);
@@ -333,7 +435,11 @@ namespace RainSevenThree {
                 if(!s.closed&&s.day>=2&&(body.Contains("穀倉")||body.Contains("鑰匙"))){
                     s.Flag("overheard");if(s.day==6)s.Flag("alert");
                 }
-                s.history.Add("D"+s.day+"  "+speaker+"｜"+body);pos++;Talk();
+                s.history.Add("D"+s.day+"  "+speaker+"｜"+body);
+                if(guest.id=="d5v2"&&raw=="現場｜"+L("D5LeakReveal")){
+                    s.Flag("E6");s.Note("陳柏揚知悉未公開的穀倉調查");
+                }
+                pos++;Talk();
             };
             
             typing.transform.SetAsLastSibling();typing.raycastTarget=true;
@@ -350,8 +456,21 @@ namespace RainSevenThree {
     string liveText733;TMP_Text arrow;int plainLength;
     void Choose(Answer a){
         s.history.Add("D"+s.day+"  你｜"+a.text);
+        if(guest.id=="d3v4"&&a.flag=="lock"&&s.Has("shut")&&!s.Has("trust")&&!s.Has("laugh"))s.Flag("trust");
+        bool early5=guest.id=="d5v2"&&a.flag=="risk"&&CoreReady733()&&!s.Has("alert");
+        if(guest.id=="d6v1"&&a.flag=="checkKey6"&&!CoreReady733())s.Flag("alert");
+        if(guest.id=="d5v2"&&a.flag=="risk"&&!CoreReady733())s.Flag("alert");
         if(a.flag=="sin")s.Flag("memory733:"+s.history.Count);string diff=s.Resolve(a);if(s.end!=""){Ending();return;}
-        if((guest.id=="d3v1"||guest.id=="d5v2")&&a.flag=="risk"&&s.Count>=3){ReportOpening();return;}
+        if(guest.id=="d3v1"&&a.flag=="risk"&&CoreReady733()){ReportOpening();return;}
+        if(early5){
+            s.Flag("earlySearch5");
+            a=new Answer{text=a.text,flag=a.flag,reply=L("D5ChenConfront"),reaction=1};
+        }
+        if(guest.id=="d5v2"&&a.flag=="E2")s.Note("巡邏紀錄空白｜陳柏揚無法合理解釋");
+        if(guest.id=="d5v3"&&a.flag=="sin")s.Note("逮捕傳言｜經玩家默許後持續擴散");
+        if(guest.id=="d5v4"&&(a.flag=="barnVoice"||a.flag=="barnVoicePending"))s.Note("穀倉內疑似有人｜謝寶證詞");
+        if(guest.id=="d6v2"&&a.flag=="key")s.Note("老蔡正式簽名筆錄｜陳柏揚再次借用");
+        if(guest.id=="d6v3"&&a.flag=="lock")s.Note("謝寶最後的目擊筆錄｜疑似人質曾在穀倉");
         if(s.day==4&&s.visitor==0&&s.Has("hurt"))a=new Answer{text=a.text,flag=a.flag,reply=L("Rai038"),reaction=1};
         expression=a.reaction==1?1:0;answered=true;
         lines.AddRange(a.reply.Split('/').Where(line=>!s.closed||!line.StartsWith("窗外｜")));
