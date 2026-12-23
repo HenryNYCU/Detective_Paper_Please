@@ -179,19 +179,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sounds:
   - cue: 0
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 4b2f2f6ff625e49bb8827c2721dbc44f, type: 3}
+    volume: 0.346
   - cue: 1
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 4b2f2f6ff625e49bb8827c2721dbc44f, type: 3}
+    volume: 0.418
   - cue: 2
     clip: {fileID: 0}
     volume: 1
   - cue: 3
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5689588fa898b437b862baeef602fee3, type: 3}
     volume: 1
   - cue: 4
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e3fe4b8705b5c4e728cef4a272226e4b, type: 3}
     volume: 1
   - cue: 5
     clip: {fileID: 0}
@@ -200,7 +200,7 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 7
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e7e405a605be5458db7a9c84806c2794, type: 3}
     volume: 1
   - cue: 8
     clip: {fileID: 0}
@@ -212,13 +212,13 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 11
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f65479176d1e040619c2e4a80cf96567, type: 3}
     volume: 1
   - cue: 12
     clip: {fileID: 0}
     volume: 1
   - cue: 13
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 0eec0a7534e05479e80e67a2e857046c, type: 3}
     volume: 1
   - cue: 14
     clip: {fileID: 0}
@@ -227,17 +227,17 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 16
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 944bb2bc11b7f4d70bbf7e942b2ef6cd, type: 3}
     volume: 1
-  - cue: 17
+  - cue: 31
     clip: {fileID: 0}
     volume: 1
   - cue: 18
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5689588fa898b437b862baeef602fee3, type: 3}
     volume: 1
   - cue: 19
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 7b1dd1c43dc68470395df80afef809df, type: 3}
+    volume: 0.5
   - cue: 20
     clip: {fileID: 0}
     volume: 1
@@ -248,7 +248,34 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 23
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 8bab7af2db4ad47b0b88c66f9ea9ff93, type: 3}
+    volume: 1
+  - cue: 24
+    clip: {fileID: 8300000, guid: 0eec0a7534e05479e80e67a2e857046c, type: 3}
+    volume: 1
+  - cue: 25
+    clip: {fileID: 8300000, guid: 1bf30be9738e4468c910d262bb564479, type: 3}
+    volume: 1
+  - cue: 26
+    clip: {fileID: 8300000, guid: 7ac479c55792b4debae7c3aa17cacf92, type: 3}
+    volume: 1
+  - cue: 27
+    clip: {fileID: 8300000, guid: 81419dfe6978c4776888b3e005a2d6d1, type: 3}
+    volume: 1
+  - cue: 28
+    clip: {fileID: 8300000, guid: f65479176d1e040619c2e4a80cf96567, type: 3}
+    volume: 1
+  - cue: 29
+    clip: {fileID: 8300000, guid: 16e54ba50446a41c8baee481b83a9f8e, type: 3}
+    volume: 1
+  - cue: 30
+    clip: {fileID: 8300000, guid: e8f4a6ee2ed70456eb4c333c8c3ed8c5, type: 3}
+    volume: 1
+  - cue: 31
+    clip: {fileID: 8300000, guid: b36e91c72d4fc4d71b39426ebafc3b3e, type: 3}
+    volume: 1
+  - cue: 32
+    clip: {fileID: 8300000, guid: 35dcef7141280470bbdd1e69c82f9a40, type: 3}
     volume: 1
   ambient: {fileID: 1081818089}
   music: {fileID: 577801248}
@@ -803,6 +830,7 @@ GameObject:
   - component: {fileID: 928010334}
   - component: {fileID: 928010333}
   - component: {fileID: 928010332}
+  - component: {fileID: 928010335}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -884,6 +912,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &928010335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928010331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_Version: 2
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
 --- !u!1 &1081818088
 GameObject:
   m_ObjectHideFlags: 0
@@ -1260,6 +1332,37 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  fieldAreas733:
+  - serializedVersion: 2
+    x: 96
+    y: 648
+    width: 432
+    height: 243
+  - serializedVersion: 2
+    x: 896
+    y: 522
+    width: 608
+    height: 369
+  - serializedVersion: 2
+    x: 384
+    y: 495
+    width: 688
+    height: 387
+  - serializedVersion: 2
+    x: 1136
+    y: 675
+    width: 336
+    height: 216
+  - serializedVersion: 2
+    x: 160
+    y: 513
+    width: 400
+    height: 342
+  - serializedVersion: 2
+    x: 1152
+    y: 135
+    width: 400
+    height: 693
   headingType:
     asset: {fileID: 0}
     tracking: 0
@@ -1293,6 +1396,15 @@ MonoBehaviour:
   sites: {fileID: 4900000, guid: 6f7ca22b112874aa08eb1806e91213c8, type: 3}
   copyFile: {fileID: 4900000, guid: 2606fb760fc224edca23e604e29f0b85, type: 3}
   interfaceFile: {fileID: 4900000, guid: 25d15d3a6f997476ea4183372b11181c, type: 3}
+  displayFile: {fileID: 0}
+  documentFont: {fileID: 0}
+  browserHeadingFont: {fileID: 0}
+  headsUpFont: {fileID: 0}
+  buttonSkin: {fileID: 0}
+  hoverSkin: {fileID: 0}
+  frameSkin: {fileID: 0}
+  taskSkin: {fileID: 0}
+  inputSkin: {fileID: 0}
   rulesData: {fileID: 4900000, guid: 8269106dbfad5474e84288b571d91928, type: 3}
   font: {fileID: 11400000, guid: 55d7d67d71bad4d238e05b792dbb9cba, type: 2}
   office: {fileID: 2800000, guid: f20610db103ce49b29267f608dfeabe7, type: 3}
@@ -1422,6 +1534,143 @@ MonoBehaviour:
   - {r: 0.69411767, g: 0.7137255, b: 0.7490196, a: 1}
   - {r: 0.5019608, g: 0.57254905, b: 0.6745098, a: 1}
   - {r: 0.87058824, g: 0.84705883, b: 0.7882353, a: 1}
+  useWebTargets: 1
+  webTargets:
+  - serializedVersion: 2
+    x: 48
+    y: 117
+    width: 336
+    height: 396
+  - serializedVersion: 2
+    x: 416
+    y: 90
+    width: 784
+    height: 414
+  - serializedVersion: 2
+    x: 1264
+    y: 135
+    width: 352
+    height: 180
+  - serializedVersion: 2
+    x: 49
+    y: 353
+    width: 291
+    height: 176
+  - serializedVersion: 2
+    x: 384
+    y: 531
+    width: 320
+    height: 207
+  - serializedVersion: 2
+    x: 208
+    y: 747
+    width: 368
+    height: 153
+  - serializedVersion: 2
+    x: 656
+    y: 711
+    width: 368
+    height: 189
+  - serializedVersion: 2
+    x: 1136
+    y: 324
+    width: 496
+    height: 378
+  titleBackdrop: {fileID: 0}
+  dialogueFill: {fileID: 0}
+  briefFill: {fileID: 0}
+  terminalWallpaper: {fileID: 0}
+  bezel: {fileID: 0}
+  noteSheet: {fileID: 0}
+  boardSurface: {fileID: 0}
+  cluePaper: {fileID: 0}
+  evidencePaper: {fileID: 0}
+  introFrames:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  menuTypeface: {fileID: 0}
+  notebookTypeface: {fileID: 0}
+  subtitleTypeface: {fileID: 0}
+  captionColor: {r: 0.8784314, g: 0.92156863, b: 0.91764706, a: 1}
+  menuColor: {r: 0.74509805, g: 0.8235294, b: 0.83137256, a: 1}
+  rainOpacity: 0.15
+  serif733: {fileID: 0}
+  sans733: {fileID: 0}
+  thoughtFont: {fileID: 0}
+  useBundledFonts: 1
+  showZones733: 0
+  door733:
+    serializedVersion: 2
+    x: 0
+    y: 90
+    width: 320
+    height: 252
+  knob733:
+    serializedVersion: 2
+    x: 176
+    y: 342
+    width: 160
+    height: 144
+  curtain733:
+    serializedVersion: 2
+    x: 368
+    y: 63
+    width: 784
+    height: 414
+  board733:
+    serializedVersion: 2
+    x: 1216
+    y: 108
+    width: 352
+    height: 180
+  phone733:
+    serializedVersion: 2
+    x: 336
+    y: 504
+    width: 320
+    height: 207
+  letter733:
+    serializedVersion: 2
+    x: 160
+    y: 720
+    width: 368
+    height: 153
+  book733:
+    serializedVersion: 2
+    x: 608
+    y: 684
+    width: 368
+    height: 189
+  pc733:
+    serializedVersion: 2
+    x: 1088
+    y: 297
+    width: 496
+    height: 378
+  visitCurtain733:
+    serializedVersion: 2
+    x: 944
+    y: 72
+    width: 192
+    height: 387
+  doorVoice733:
+    serializedVersion: 2
+    x: 96
+    y: 126
+    width: 144
+    height: 216
+  windowVoice733:
+    serializedVersion: 2
+    x: 560
+    y: 270
+    width: 144
+    height: 216
+  voiceShape733: {fileID: 0}
+  thoughtShade733: {fileID: 0}
+  tipSecondsPerChar: 0.038
+  normalSecondsPerChar: 0.032
+  fastSecondsPerChar: 0.01
   icons:
   - {fileID: 0}
   - {fileID: 0}
