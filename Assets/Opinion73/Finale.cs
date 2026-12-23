@@ -87,7 +87,7 @@ namespace RainSevenThree {
             Art(null,-1,x,y+75,580,1,"AAD0CF44");ProofArt(i,x,y,69,69);
             B((proof.Contains(code)?"●  ":"○  ")+CaseState.Evidence[i],x+74,y,512,()=>{
                 Begin(night,1);back=Trial;Brief(230,170,1140,560);
-                ProofArt(i,1030,217,177,177,4.51f);
+                ProofArt(i,1030,217,177,177);
                 T(CaseState.Evidence[i],301,217,712,84,40);
 
                 T(U73("ui015")+card?.day+" 天　"+src,301,311,690,62);
