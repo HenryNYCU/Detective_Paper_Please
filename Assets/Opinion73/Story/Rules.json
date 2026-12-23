@@ -11,7 +11,7 @@
       "r": -6,
       "j": 5,
       "flag": "callPending",
-      "reply": "你有用心在處理嗎？你知道這樣下去後果不是你能承擔的吧"
+      "reply": "你有用心在處理嗎？你知道這樣下去後果不是你能承擔的吧。"
     },
     {
       "text": "長官，我會在三天內結案，以避免造成更多的資源浪費。",
@@ -25,7 +25,7 @@
       "r": -3,
       "j": 3,
       "flag": "chiefDispleased",
-      "reply": "好吧你確定能順利結案就行，希望你不要忘記晚晴之於我的重要性。"
+      "reply": "好吧，你確定能順利結案就行。希望你不要忘記晚晴對我的重要性。"
     }
   ],
   "morning": "聽說探長昨天說書遠有嫌疑！",
@@ -49,8 +49,8 @@
   "warnRate": 40,
   "carelessLimit": 4,
   "carelessLoss": 10,
-  "checkLow": -10,
-  "checkMid": -5,
+  "checkLow": -6,
+  "checkMid": 0,
   "leakOpinion": 3,
   "rumorLoss": 3,
   "core": [

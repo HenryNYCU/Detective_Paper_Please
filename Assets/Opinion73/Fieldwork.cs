@@ -50,10 +50,12 @@ namespace RainSevenThree {
         Begin(fields,0);back=Night;Brief(96,115,928,620);
         T(U73("ui039"),151,153,710,91,50);T(words733.travel,144,247,800,49,24);
         void Travel(int i){location=i;mask=0;Explore();}
-        Link(U73("ui040"),143,297, 650,()=>Travel(1),23,73);
-        if(s.day>=rules.roadDay)Link(U73("ui041"),143,390, 650,()=>Travel(2),23,73);
-        if(s.day>=rules.barnDay&&!s.Has("saved")&&(s.Has("E3")||s.Has("track")||s.Has("trap")))Link(U73("ui042"),143,483, 650,()=>Travel(3),23,73);
-        Link(U73("ui005"),143,603, 650,Night,23,73);
+        // Revised screenplay: the clinic alley becomes available from the Day 2 night.
+        if(s.day>=2)Link(U73("ui040"),143,297,650,()=>Travel(1),23,73);
+        else T("目前尚未解鎖可調查地點。請返回，選擇其他夜晚行動。",143,297,760,100,24,"E0EBEA");
+        if(s.day>=rules.roadDay)Link(U73("ui041"),143,390,650,()=>Travel(2),23,73);
+        if(s.day>=rules.barnDay&&!s.Has("saved")&&(s.Has("E3")||s.Has("track")||s.Has("trap")))Link(s.day==6&&s.Has("trap")&&!s.Has("alert")?L("D6TrapTravel"):U73("ui042"),143,483,650,()=>Travel(3),23,73);
+        Link(U73("ui005"),143,603,650,Night,23,73);
     }
     void Place(){Begin(fields,location);SetSprite(scene.GetComponent<RawImage>(),fieldOverrides[location]);}
     void Explore(){
@@ -76,12 +78,34 @@ namespace RainSevenThree {
         mask|=1<<i;
         if(location==3&&i==1){Barn();return;}
         Place();back=Explore;Letterbox731();Brief(80,600,1440,265);
-        T(L("Field"+location+i), 90,625,1380,90,32);
-        if(mask!=3)B(U73("ui043"),98,750,388,Explore);
+        T(L("Field"+location+i),90,625,1380,90,32);
+        if(location==3)B(U73("ui043"),98,750,388,Explore);
+        else if(mask!=3)B(U73("ui043"),98,750,388,Explore);
         else if(location==1){
-            B(U73("ui106"),99,750,399,()=>{s.Flag("alley");s.Flag("E1");Settle(L("Res071"),0,4);});
-            B(U73("ui045"),555,750,399,()=>{s.Note(L("Res072"));Settle(L("Res073"),-1,0);});
-        }else B(U73("ui046"),99,750,427,()=>{s.Flag("track");s.Note(L("Res074"));if(s.Has("witness"))s.Flag("E2");Settle(L("Res075"),0,0);});
+            // Option A: preserve original +4 justice and verified E1 reward.
+            // Matching the clinic records also makes the existing ledger gate available.
+            B(U73("ui106"),99,750,399,()=>{
+                s.nightSource=true;
+                s.Flag("alley");
+                s.Flag("ledger");
+                s.Flag("E1");
+                Settle(L("Res071"),0,4);
+            });
+            // Option B: carrying physical evidence is not the same as confirming E1.
+            // Always preserve the original -1 reputation cost; Day 4 can verify bottle.
+            B(U73("ui045"),555,750,399,()=>{
+                s.nightSource=true;
+                if(!s.Has("E1"))s.Flag("bottle");
+                s.Note(L("Res072"));
+                Settle(s.Has("E1")?L("Res071"):L("Res073"),-1,0);
+            });
+        }else B(U73("ui046"),99,750,427,()=>{
+            s.nightSource=true;
+            s.Flag("track");
+            s.Note(L("Res074"));
+            if(s.Has("witness"))s.Flag("E2");
+            Settle(L("Res075"),0,0);
+        });
     }
     void ReviewCard(int id,bool filing,int page){
         Begin(paper,1);var c=s.cards[id];back=()=>Board(filing,page);
@@ -98,7 +122,7 @@ namespace RainSevenThree {
         var scroll=ScrollArea(151,304,884,311,315);
         var words=T(excerpt,0,0,854,315,24,"E0EBEA");words.enableAutoSizing=false;words.alignment=TMPro.TextAlignmentOptions.TopLeft;
         float total=words.GetPreferredValues(excerpt,854,100000).y+25;
-        root.sizeDelta=new Vector2(884,Mathf.Max(total,315));words.rectTransform.sizeDelta=new Vector2(854,total);root=ui;
+        root.sizeDelta=new Vector2(884,Mathf.Max(total,315));words.rectTransform.sizeDelta=new Vector2(854,Mathf.Max(total,315));root=ui;
         T(U73("ui047"),151,667,183,60,25,"E0EBEA");
         for(int n=1;n<=3;n++){int k=n;B((((filing?draft[id]:c.rating)==0?3:(filing?draft[id]:c.rating))==k?"● ":"")+new[]{"",Skin.trusted,Skin.doubt,Skin.waiting}[k],255+143*n,666,129,()=>{c.rating=k;if(filing)draft[id]=k;back();},60,24,3);}
         B(U73("ui005"),967,665,160,back,60,24,3);

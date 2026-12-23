@@ -47,11 +47,27 @@ namespace RainSevenThree {
         }
         if(group)Destroy(group.gameObject);
     }
+    // The final day still enters the same Board / Trial / ConfirmReport flow.
+    void ReportPrelude733(int index){
+        string[] lines={
+            "商店暫停營業，居民們放下手邊的工作，聚集在警所前方。他們等待的是一場遲來的審判。",
+            "克萊兒｜來了來了！大家安靜一下，我要錄影！\n村民｜反正只要把人抓起來，我們就能安心了。",
+            "謝寶｜眼鏡哥哥！\n村民｜謝寶！不要靠近那個人！\n謝寶｜可是……眼鏡哥哥又沒有做壞事……",
+            "七天似乎已足以讓尚未被定罪的人，成為所有人眼中的犯人。",
+            "你要提出的結論，究竟來自證據，還是來自你自己的判斷？"
+        };
+        if(index>=lines.Length){s.Flag("reportPrelude733");Store();ReportOpening();return;}
+        Begin(night,1);sound.Play(Cue.Crowd);Brief(96,208,1120,462);
+        T(lines[index],150,258,1008,265,34,"E0EBEA").lineSpacing+=18;
+        next=()=>ReportPrelude733(index+1);
+        Link(U73("ui095"),155,550,675,next,24,72);
+    }
     void ReportOpening(){
+        if(s.day==7&&!s.Has("reportPrelude733")){ReportPrelude733(0);return;}
         Begin(night,1);sound.Play(Cue.Crowd);Brief(96,142,928,616);
         T(s.day==7?Skin.plaza:Skin.early,144,185,815,95,49,"E0EBEA").characterSpacing+=12;
         Art(null,-1,144,294,814,1,"B5D4D258");
-        T(s.Has("saved")?Skin.savedReport:Skin.openReport,144,318,814,180,25,"E0EBEA").lineSpacing+=21;
+        T(s.day==7?L(s.Has("saved")?"D7ReportSaved":"D7ReportUnsaved"):s.Has("saved")?Skin.savedReport:Skin.openReport,144,318,814,180,25,"E0EBEA").lineSpacing+=21;
         Link(U73("ui113"),144,530,720,()=>Board(false));
         Link(U73("ui114"),144,610,720,Trial);
         next=Trial;back=()=>Board(false);
@@ -98,10 +114,57 @@ namespace RainSevenThree {
         T(U73("ui025")+proof.Count+" / 3\n"+string.Join("\n",proof.Select(k=>CaseState.Evidence[k[1]-'0']+"　"+Origin733(k)))+Skin.finalWarning,392,295,797,275,30);
         B(U73("ui026"),374,617,353,Trial);B(U73("ui027"),808,617,355,()=>{finalTarget=who;s.Judge(who,proof);Ending();});
     }
+    // Additional report dialogue is played before the existing named ending reel.
+    // It never changes R/J, selected proof, the verdict, or the ending count.
+    List<Take73> ReportTakes733(){
+        var takes=new List<Take73>();
+        void Add(string scene,string text,string cue="Rain"){takes.Add(new Take73{scene=scene,text=text,cue=cue,seconds=9,zoom=1.03f,fade=1});}
+        if(finalTarget==null||s.r==0)return takes;
+        bool saved=s.Has("saved");
+        bool truth=s.end=="民意的英雄"||s.end=="孤獨的真相";
+        Add("crowd","你｜各位居民，關於蘇晚晴失蹤一案，警方已完成現階段的調查。\n村民｜到底是不是林書遠？","Crowd");
+        if(saved){
+            Add("crowd","你｜警方已成功找到蘇晚晴。她正在接受醫療照護。\n克萊兒｜蛤？！她還活著？！","Crowd");
+            Add("lin","林書遠｜……晚晴？你們找到她了？\n你｜是的。\n林書遠｜太好了……真的太好了……");
+        }else Add("lin","林書遠｜探長……您找到晚晴了嗎？");
+        if(finalTarget=="林書遠"){
+            Add("board","你｜林書遠曾與妻子爭執、延遲報案，也曾燒毀物品。警方認為他是主要涉案對象。");
+            Add("crowd","村民｜我就知道！終於啊！\n克萊兒｜我之前就說過了吧！","Crowd");
+            Add("lin","林書遠｜……所以，晚晴呢？\n你們查了這麼久，最後連她在哪裡都不知道，就決定是我做的？");
+            Add("chen","陳柏揚｜探長，辛苦了。接下來的事情，就交給我們處理吧。");
+        }else if(finalTarget=="無法結案"){
+            Add("crowd","你｜很抱歉，目前證據不足，我無法宣布案件結束。\n村民｜查了七天，你就給我們這種答案？","Crowd");
+            Add("crowd","你｜為了結案而指認一個沒有足夠證據證明涉案的人，並不是解決問題。","Crowd");
+            Add("desk","方局長｜案件將由市局繼續調查。今天沒有結論，不代表我們會停止尋找蘇晚晴。");
+            Add("desk","方局長｜你沒有完成這次的任務。但至少，你沒有用另一個人的人生來掩飾自己的失敗。");
+        }else if(truth){
+            Add("board","你｜診所的藥品紀錄、案發時段的巡邏空白，以及謝家穀倉的備份鑰匙，都需要陳柏揚提出合理解釋。");
+            if(saved){
+                Add("crowd","你｜警方就在那座穀倉內找到了蘇晚晴。林書遠並非造成她失蹤的人。\n村民｜小陳？怎麼可能是他？","Crowd");
+                Add("chen","陳柏揚｜我才是那個真正關心她的人！她明明可以過得更好！");
+                Add("chen","方局長｜那也不是你可以剝奪她自由的理由。\n陳柏揚｜我只是想帶她離開這裡！\n你｜她從來沒有同意過。");
+                Add("desk","方局長｜帶走。後續由市局依法偵辦。");
+                Add("lin","在醫護確認狀況且晚晴同意後，兩人短暫見面。\n林書遠｜對不起，那時候我沒有認真聽妳說話。");
+                Add("lin","晚晴｜書遠，我現在……只想先回去休息。\n林書遠｜……好。我知道了。");
+                Add("desk","謝寶｜姐姐！這張貓咪貼紙送給妳！\n晚晴｜……謝謝你。");
+            }else{
+                Add("chen","陳柏揚｜那又怎麼樣？你們找到她了嗎？");
+                Add("desk","方局長｜這些證據足以讓市局展開正式調查。是否有罪，不是廣場上的任何人可以決定的。");
+                Add("lin","林書遠｜那晚晴呢？\n你｜……我們還沒有找到她。\n林書遠｜那你們還會繼續找她嗎？\n你｜會。");
+            }
+        }else{
+            Add("chen","陳柏揚｜探長，您有足夠證據嗎？紀錄漏寫，就代表我是犯人嗎？");
+            Add("crowd","村民｜小陳說得有道理啊！這個探長到底在查什麼？","Crowd");
+            Add("desk",s.Has("alert")&&!saved?"方局長｜穀倉的人已經不在。現有證據還無法留住他，市局必須繼續尋找晚晴。":"方局長｜目前的報告不能支持這項指控。沒有證據，就不能把推測當成事實。");
+            Add("chen","陳柏揚｜沒關係的，局長。我相信探長只是一時判斷錯誤。");
+        }
+        return takes;
+    }
     void Ending(){
         var reel=JsonUtility.FromJson<Reel73>(cinemaFile.text);
         var route=reel.routes.First(r=>r.name==s.end);
         var list=new List<Take73>(s.r==0?reel.earlyR:s.j==0&&finalTarget==null?reel.earlyJ:route.shots);
+        if(s.day==7&&finalTarget!=null)list.InsertRange(0,ReportTakes733());
         var answer=s.history.LastOrDefault(t=>t.Contains("  你｜"));
         for(int a=s.history.Count;a>0;a--)if(s.Has("memory733:"+a)){answer=s.history[a-1];break;}
         if(answer!=null&&answer.Length>2)list.Add(new Take73{scene="desk",text=string.Format(words733.memory,answer[1],answer.Substring(answer.IndexOf('｜')+1)),seconds=8});
