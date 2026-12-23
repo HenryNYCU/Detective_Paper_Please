@@ -179,28 +179,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sounds:
   - cue: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 4b2f2f6ff625e49bb8827c2721dbc44f, type: 3}
     volume: 1
   - cue: 1
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 4b2f2f6ff625e49bb8827c2721dbc44f, type: 3}
     volume: 1
   - cue: 2
     clip: {fileID: 0}
     volume: 1
   - cue: 3
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5689588fa898b437b862baeef602fee3, type: 3}
     volume: 1
   - cue: 4
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e3fe4b8705b5c4e728cef4a272226e4b, type: 3}
     volume: 1
   - cue: 5
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e8f4a6ee2ed70456eb4c333c8c3ed8c5, type: 3}
     volume: 1
   - cue: 6
     clip: {fileID: 0}
     volume: 1
   - cue: 7
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e7e405a605be5458db7a9c84806c2794, type: 3}
     volume: 1
   - cue: 8
     clip: {fileID: 0}
@@ -212,13 +212,13 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 11
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f65479176d1e040619c2e4a80cf96567, type: 3}
     volume: 1
   - cue: 12
     clip: {fileID: 0}
     volume: 1
   - cue: 13
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 0eec0a7534e05479e80e67a2e857046c, type: 3}
     volume: 1
   - cue: 14
     clip: {fileID: 0}
@@ -227,16 +227,16 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 16
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 944bb2bc11b7f4d70bbf7e942b2ef6cd, type: 3}
     volume: 1
   - cue: 17
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 16e54ba50446a41c8baee481b83a9f8e, type: 3}
     volume: 1
   - cue: 18
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5689588fa898b437b862baeef602fee3, type: 3}
     volume: 1
   - cue: 19
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7b1dd1c43dc68470395df80afef809df, type: 3}
     volume: 1
   - cue: 20
     clip: {fileID: 0}
@@ -248,7 +248,7 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   - cue: 23
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 8bab7af2db4ad47b0b88c66f9ea9ff93, type: 3}
     volume: 1
   ambient: {fileID: 1081818089}
   music: {fileID: 577801248}
