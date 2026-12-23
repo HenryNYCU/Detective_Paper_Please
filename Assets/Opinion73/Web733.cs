@@ -25,10 +25,10 @@ namespace RainSevenThree {
     }
     [Header("7.3.3 • Stage 1600 x 900, top left")]
     public bool showZones733;
-    public Rect door733=new Rect(0,90,320,252),knob733=new Rect(176,342,160,144),
-      curtain733=new Rect(368,63,784,414),board733=new Rect(1216,108,352,180),
-      phone733=new Rect(336,504,320,207),letter733=new Rect(160,720,368,153),
-      book733=new Rect(608,684,368,189),pc733=new Rect(1088,297,496,378),
+    public Rect door733=new Rect(0,90,2411.49f,810),knob733=new Rect(38,378,160,144),
+      curtain733=new Rect(528,63,532.259f,414),board733=new Rect(1328,56,289.32f,493.742f),
+      phone733=new Rect(480,575,277,207),letter733=new Rect(608,757,368,143),
+      book733=new Rect(608,684,368,189),pc733=new Rect(1045,522,496,310),
       visitCurtain733=new Rect(944,72,192,387),doorVoice733=new Rect(96,126,144,216),
       windowVoice733=new Rect(560,270,144,216);
     public Texture2D voiceShape733,thoughtShade733;
@@ -93,13 +93,13 @@ namespace RainSevenThree {
     void DeskTips(){
         idleStep733=0;
         if(!assist||!s.briefed)return;
-        if(Done)StartCoroutine(TypeTip(U73("ui075"),256,432));
+        if(Done)StartCoroutine(TypeTip(U73("ui075"),263,449));
         else if(s.day==1&&s.visitor==1&&!s.Has("first733")&&!s.Has("taught")){
-            s.Flag("first733");StartCoroutine(TypeTip(L("Rai028")+words733.pc,1328,486));
+            s.Flag("first733");StartCoroutine(TypeTip(L("Rai028")+words733.pc,pc733.center.x,pc733.center.y));
         }else if(s.day==1&&s.visitor>0&&!s.Has("board732")){
-            s.Flag("board732");StartCoroutine(TypeTip(U73("ui074"),1360,189));
+            s.Flag("board732");StartCoroutine(TypeTip(U73("ui074"),board733.center.x,board733.center.y));
         }else if(s.day==2&&s.visitor==0&&!s.Has("warn733")){
-            s.Flag("warn733");StartCoroutine(TypeTip(U73("ui076"),736,288));
+            s.Flag("warn733");StartCoroutine(TypeTip(U73("ui076"),curtain733.center.x,curtain733.center.y));
         }
         Store();
     }

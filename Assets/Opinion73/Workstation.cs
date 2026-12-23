@@ -88,7 +88,7 @@ namespace RainSevenThree {
             var corner=Hit(tip,()=>Book(()=>PC()));var at=tip.rectTransform.anchoredPosition;
             corner.enter=()=>tip.rectTransform.anchoredPosition=at+Vector2.up*14;
             corner.leave=()=>tip.rectTransform.anchoredPosition=at;
-            if(Lesson&&entering&&!windows.Any(p=>!p.hidden)){CreateThought(true);StartCoroutine(TypeTip(Absent.Length>0?HelpText():U73("ui110"),240,144));}
+            if(Lesson&&entering&&!windows.Any(p=>!p.hidden)){CreateThought(true);StartCoroutine(TypeTip(Absent.Length>0?HelpText():U73("ui110"),249.5f,138.5f));}
         }
     }
     System.Collections.IEnumerator ZoomTerminal(int token){

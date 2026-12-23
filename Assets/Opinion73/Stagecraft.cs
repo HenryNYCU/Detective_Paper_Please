@@ -15,7 +15,7 @@ namespace RainSevenThree {
     public Prop(string n,int x,int y,int w,int h){name=n;area=new Rect(x,y,w,h);}
  }
  public partial class RainGame {
-    public Texture2D furniture,guests;
+    public Texture2D furniture,guests,closedCurtainImage;
     public RawImage keyPrefab;
     public PortraitSlot[] portraits;
     public Prop[] props={
@@ -36,6 +36,7 @@ namespace RainSevenThree {
     int expression;
     bool leaving,bridgeTaken;
     string idleText;
+    bool curtainImageMissingReported;
     void SetSprite(RawImage img,Sprite sprite){
         if(!sprite)return;
         var r=sprite.rect;var t=sprite.texture;
@@ -45,11 +46,22 @@ namespace RainSevenThree {
         var parent=root;root=world;
         scene.GetComponent<RawImage>().color=grades[s.day-1];
         if(s.closed&&s.briefed){
-            root=scene;float k=1.025f;
-            var curtain=Box("窗簾",400,0,832,548);root=curtain;
-            for(int i=0;i<40;i++){
-                float tone=.095f+.085f*Mathf.Sin(i*1.59f);
-                Art(null,-1,20.3f*i*k,0,21*k,513).color=new Color(tone+.07f,tone*.51f,tone*.59f+.033f,1);
+            root=scene;
+            const float curtainWidth=487.448f,curtainHeight=399.228f;
+            var curtain=Box("窗簾",602f,119f,curtainWidth,curtainHeight);root=curtain;
+            if(closedCurtainImage){
+                var image=Art(closedCurtainImage,-1,0,0,curtainWidth,curtainHeight);
+                image.uvRect=new Rect(.35526316f,.4453125f,.2850877f,.4296875f);
+            }else{
+                if(!curtainImageMissingReported){
+                    Debug.LogError("關窗圖片尚未指定，暫時使用原本的窗簾樣式。",this);
+                    curtainImageMissingReported=true;
+                }
+                for(int i=0;i<40;i++){
+                    float tone=.095f+.085f*Mathf.Sin(i*1.59f);
+                    float stripeWidth=curtainWidth/40f;
+                    Art(null,-1,stripeWidth*i,0,stripeWidth,curtainHeight).color=new Color(tone+.07f,tone*.51f,tone*.59f+.033f,1);
+                }
             }
             if(drawingCurtain){drawingCurtain=false;StartCoroutine(DrawCurtain(curtain));}root=world;
         }else if(s.day>1&&s.briefed){

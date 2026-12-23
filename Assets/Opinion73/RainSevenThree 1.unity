@@ -1315,6 +1315,7 @@ MonoBehaviour:
   overlay: {fileID: 2054289246}
   furniture: {fileID: 2800000, guid: 25cbd307712e445b88c2149ef393b879, type: 3}
   guests: {fileID: 2800000, guid: 12a2106158a4c40b4844fa076bd3db1a, type: 3}
+  closedCurtainImage: {fileID: 2800000, guid: 380ab7a568b3bec43b4999b8131895e6, type: 3}
   keyPrefab: {fileID: 6785131871687927591, guid: fa2864398d650492c8d4d1c17482aa6a, type: 3}
   portraits:
   - name: "\u514B\u840A\u5152"

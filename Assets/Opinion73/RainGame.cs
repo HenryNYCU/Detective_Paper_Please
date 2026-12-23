@@ -277,7 +277,7 @@ namespace RainSevenThree {
         journal=false;Store();Begin(office,-1,true);Hud();sound.Play(Cue.Room);sound.Play(Cue.Interview);
         if(!s.briefed){
             Target(5,L("Sta138"),Letter);next=Letter;
-            StartCoroutine(Pulse(336,792,false,view));
+            StartCoroutine(Pulse(letter733.center.x,letter733.center.y,false,view));
         }else{
             Props();
             if(s.day>=2&&!s.closed)sound.Play(Cue.Steps);

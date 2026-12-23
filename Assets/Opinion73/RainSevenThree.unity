@@ -1357,6 +1357,7 @@ MonoBehaviour:
   overlay: {fileID: 2054289246}
   furniture: {fileID: 2800000, guid: ec83f13ef3ef53443b063a2c43c43323, type: 3}
   guests: {fileID: 2800000, guid: 12a2106158a4c40b4844fa076bd3db1a, type: 3}
+  closedCurtainImage: {fileID: 2800000, guid: 380ab7a568b3bec43b4999b8131895e6, type: 3}
   keyPrefab: {fileID: 6785131871687927591, guid: fa2864398d650492c8d4d1c17482aa6a, type: 3}
   portraits:
   - name: "\u514B\u840A\u5152"
@@ -1534,38 +1535,38 @@ MonoBehaviour:
     serializedVersion: 2
     x: 0
     y: 90
-    width: 320
-    height: 252
+    width: 2411.49
+    height: 810
   knob733:
     serializedVersion: 2
-    x: 176
-    y: 342
+    x: 38
+    y: 378
     width: 160
     height: 144
   curtain733:
     serializedVersion: 2
-    x: 368
+    x: 528
     y: 63
-    width: 784
+    width: 532.259
     height: 414
   board733:
     serializedVersion: 2
-    x: 1216
-    y: 108
-    width: 352
-    height: 180
+    x: 1328
+    y: 56
+    width: 289.32
+    height: 493.742
   phone733:
     serializedVersion: 2
-    x: 336
-    y: 504
-    width: 320
+    x: 480
+    y: 575
+    width: 277
     height: 207
   letter733:
     serializedVersion: 2
-    x: 160
-    y: 720
+    x: 608
+    y: 757
     width: 368
-    height: 153
+    height: 143
   book733:
     serializedVersion: 2
     x: 608
@@ -1574,10 +1575,10 @@ MonoBehaviour:
     height: 189
   pc733:
     serializedVersion: 2
-    x: 1088
-    y: 297
+    x: 1045
+    y: 522
     width: 496
-    height: 378
+    height: 310
   visitCurtain733:
     serializedVersion: 2
     x: 944

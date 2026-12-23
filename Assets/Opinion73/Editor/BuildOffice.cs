@@ -45,6 +45,7 @@ namespace RainSevenThree {
         scale.referenceResolution=new Vector2(1600,900);scale.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         var game=new GameObject("Case Manager").AddComponent<RainGame>();game.font=font;game.interfaceFile=Asset<TextAsset>("Story/Interface.json");game.cinemaFile=Asset<TextAsset>("Story/Cinema.json");
         game.lowValueWarning=Asset<Texture2D>("Art/閃爍.png");
+        game.closedCurtainImage=Asset<Texture2D>("Art/窗簾關.png");
         game.folderIcon=Asset<Texture2D>("Art/Folder.png");game.fileIcon=Asset<Texture2D>("Art/File.png");
         for(int i=1;i<=6;i++)game.proofImages[i]=Asset<Texture2D>("Art/E"+i+".png");
         game.proofImages[3]=Asset<Texture2D>("Art/鑰匙.png");
