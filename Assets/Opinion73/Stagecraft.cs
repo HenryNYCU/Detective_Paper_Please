@@ -95,8 +95,26 @@ namespace RainSevenThree {
         hit.name="Hit "+label;
         HoverTarget(hit,(i==0||i==8)&&Done?Skin.night:i==8?words733.knob:i==5&&!s.briefed?Skin.sealedLabel:i==1&&s.closed?Skin.shut:Skin.objects[i]);
     }
+    IEnumerator PlayDoorSequence()
+{
+    sound.Play(Cue.RoomDoorOpen);
+
+    yield return new WaitForSecondsRealtime(1.5f);
+
+    sound.Play(Cue.RoomDoorClose);
+}
     void Props(){
-        void Door(){journal=false;if(Done)Night();else StartCoroutine(AnswerDoor());}
+        void Door()
+{
+    journal = false;
+
+    StartCoroutine(PlayDoorSequence());
+
+    if (Done)
+        Night();
+    else
+        StartCoroutine(AnswerDoor());
+}
         Target(0,Done?L("Sta132"):L("Sta133"),Door);
         Target(1,s.closed?"已拉上窗簾":L("Sta134"),()=>CloseWindow(Desk));
         Target(2,L("Sta135"),()=>Board(false));
