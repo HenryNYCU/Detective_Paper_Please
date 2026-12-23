@@ -52,7 +52,7 @@ namespace RainSevenThree {
             var skin=exhibit?evidencePaper:cluePaper;
             var card=Art(skin,-1,0,0,400,203,skin?"FFFFFF":exhibit?"17282C":document?"D3DAD1":"E0D6BC");
             if(document&&!skin)for(int y=34;y<200;y+=35)Art(null,-1,0,y,400,1,"B6C5B7");
-            if(exhibit)Art(proofImages[c.body[1]-'0'],-1,286,48,98,98);
+            if(exhibit)ProofArt(c.body[1]-'0',286,48,98,98);
             string src=c.source>=0&&c.source<s.sessions.Count?s.sessions[c.source]:Skin.nightSource;
             T(src,22,32,exhibit?260:350,38,19,exhibit?"C2D6CE":"5A4834");
             T(exhibit?CaseState.Evidence[c.body[1]-48]:c.body.Split('｜')[0],22,74,exhibit?251:356,65,25,exhibit?"EFE8D7":"29271F");

@@ -34,7 +34,7 @@ namespace RainSevenThree {
         var parent=root;root=ui;
         var receipt=Box("Receipt",1072,81,480,225);root=receipt;
         Art(null,-1,0,0,480,225,"0B171BEC");Art(null,-1,0,0,3,225,"BDA882");
-        Art(proofImages[i],-1,382,22,74,74);
+        ProofArt(i,382,22,74,74);
         T(Origin733("E"+i)+"　·　"+words733.receipt,23,15,353,39,18.4f,"C5D7D5").font=Song;
         T(CaseState.Evidence[i],23,54,353,46,23,"FFEBC4").font=Song;
         T(bank.details[i],23,100,433,109,18.4f,"C5D7D5").font=Song;
@@ -68,10 +68,10 @@ namespace RainSevenThree {
             string src=card!=null&&card.source>=0&&card.source<s.sessions.Count?s.sessions[card.source]:Skin.nightSource;
             float x=190+n%2*602,y=295+n/2*93;
             T(src.StartsWith("D")?src:string.Format(Skin.folder,card?.day)+"　"+src,x+78,y+42,500,32,17,"ACC9C4",true);
-            Art(null,-1,x,y+75,580,1,"AAD0CF44");Art(proofImages[i],-1,x,y,69,69);
+            Art(null,-1,x,y+75,580,1,"AAD0CF44");ProofArt(i,x,y,69,69);
             B((proof.Contains(code)?"●  ":"○  ")+CaseState.Evidence[i],x+74,y,512,()=>{
                 Begin(night,1);back=Trial;Brief(230,170,1140,560);
-                Art(proofImages[i],-1,1030,217,177,177);
+                ProofArt(i,1030,217,177,177,4.51f);
                 T(CaseState.Evidence[i],301,217,712,84,40);
 
                 T(U73("ui015")+card?.day+" 天　"+src,301,311,690,62);
@@ -122,7 +122,7 @@ namespace RainSevenThree {
              case "door":Begin(film,2);break;
              case "board":
                 Begin(paper,1);root=world;
-                for(int n=0;n<proof.Count;n++)Art(proofImages[proof[n][1]-48],-1,320+n*384,225,288,288);
+                for(int n=0;n<proof.Count;n++)ProofArt(proof[n][1]-48,320+n*384,225,288,288);
                 root=ui;break;
              case "road":Begin(fields,2);break;
              case "desk":Begin(office);break;

@@ -5,6 +5,9 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -12,7 +15,7 @@ namespace RainSevenThree {
  public partial class RainGame:MonoBehaviour {
     public TextAsset rulesData; Rules rules;
     public TMP_FontAsset font;
-    public Texture2D office,film,faces,paper,night;
+    public Texture2D office,film,faces,paper,night,logo,lowValueWarning;
     public TextAsset[] scripts;
     public SoundDesk sound;
     public RectTransform stage,world,ui,overlay;
@@ -50,6 +53,14 @@ namespace RainSevenThree {
           a.uvRect=new Rect(index%(int)cols/cols+.004f,index<(int)cols ? .504f:.004f,1/cols-.008f,.492f);}
         return a;
     }
+    RawImage ProofArt(int index,float x,float y,float w,float h,float scale=1f){
+        var image=Art(proofImages[index],-1,x,y,w,h);
+        var rect=image.rectTransform;
+        rect.pivot=new Vector2(.5f,.5f);
+        rect.anchoredPosition=new Vector2(x+w*.5f,-y-h*.5f);
+        rect.localScale=Vector3.one*scale;
+        return image;
+    }
     TMP_Text T(string str,float x,float y,float w,float h,float size=27,string col=cream,bool center=false){
         var t=Box("文字",x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
         var profile=atPC?terminalType:size>=40?headingType:bodyType;t.font=profile.asset?profile.asset:!atPC&&size>=40?Song:Sans;t.characterSpacing=profile.tracking;t.lineSpacing=profile.leading;t.fontStyle=profile.style;size*=Mathf.Max(.5f,profile.scale);t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=size*.7f;t.fontSizeMax=size;
@@ -77,7 +88,9 @@ namespace RainSevenThree {
         foreach(Transform c in p){c.gameObject.SetActive(false);Destroy(c.gameObject);}
     }
     void Begin(Texture tex=null,int frame=-1,bool move=false){
-        var fadeWorld=world.GetComponent<CanvasGroup>();if(fadeWorld)fadeWorld.alpha=1;
+        var fadeWorld=world.GetComponent<CanvasGroup>();
+        if(!fadeWorld)fadeWorld=world.gameObject.AddComponent<CanvasGroup>();
+        fadeWorld.alpha=1;
         hoverBox=null;hovered=null;thought=null;ui.localScale=Vector3.one;ui.anchoredPosition=Vector2.zero;world.localScale=Vector3.one;world.anchoredPosition=Vector2.zero;atPC=false;if(tex!=office)journal=false;Clear(world);Clear(ui);Clear(overlay);view++;idle=started=typed=0;next=back=null;typing=hint=null;pan=move;
         push=false;root=world;scene=Art(tex,frame,move?-72:0,0,move?1744:1600,900,tex?"FFFFFF":"080C10").rectTransform;
         root=ui;
@@ -98,11 +111,24 @@ namespace RainSevenThree {
         root=p;overlay.GetComponent<CanvasGroup>().alpha=1;toastTime=Time.unscaledTime;
     }
     float toastTime;
-    RawImage warningLeft,warningRight;
+    RawImage warningLeft,warningRight,warningFrame;
+    bool warningImageErrorReported;
     void Hud(){
         if(s.r<20||s.j<20){
-            warningLeft=Art(null,-1,0,78,10,822,"BE3627");
-            warningRight=Art(null,-1,1590,78,10,822,"BE3627");
+            if(!lowValueWarning){
+#if UNITY_EDITOR
+                lowValueWarning=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Opinion73/Art/閃爍.png");
+#endif
+            }
+            if(lowValueWarning)warningFrame=Art(lowValueWarning,-1,0,0,1600,900);
+            else{
+                if(!warningImageErrorReported){
+                    Debug.LogError("找不到低值提示圖片：Assets/Opinion73/Art/閃爍.png",this);
+                    warningImageErrorReported=true;
+                }
+                warningLeft=Art(null,-1,0,78,10,822,"BE3627");
+                warningRight=Art(null,-1,1590,78,10,822,"BE3627");
+            }
         }
         Art(null,-1,0,0,1600,56,"051017F5");Art(null,-1,0,55,1600,1,"BC98795E");
         T(U73("ui015")+s.day+L("Rai001")+D.title,55,0,425,56,19,gold);
@@ -156,7 +182,9 @@ namespace RainSevenThree {
             arrow.enabled=typed>=plainLength;
             arrow.rectTransform.anchoredPosition=new Vector2(1435,-826+5*Mathf.Sin(Time.unscaledTime*3));
         }
-        if(warningLeft&&warningRight)warningLeft.color=warningRight.color=new Color(.87f,.18f,.1f,.47f+.38f*Mathf.Sin(Time.unscaledTime*3.6f));
+        float warningAlpha=.47f+.38f*Mathf.Sin(Time.unscaledTime*3.6f);
+        if(warningFrame)warningFrame.color=new Color(1,1,1,warningAlpha);
+        else if(warningLeft&&warningRight)warningLeft.color=warningRight.color=new Color(.87f,.18f,.1f,warningAlpha);
         if(typing&&typed<plainLength){typed+=dt/Mathf.Max(.001f,fast?fastSecondsPerChar:normalSecondsPerChar);typing.maxVisibleCharacters=(int)typed;if(typed>=plainLength)typing.text=Mark(liveText733,false);}
         if(atPC&&(Editing()||Time.frameCount<=composingFrame+1))return;
         if(paperKey&&(atPC||(pan&&hint&&s.briefed))){
@@ -175,8 +203,14 @@ namespace RainSevenThree {
         Art(Ramp("010910AE","01091000"),-1,0,0,1170,900);Rain731();
         bool resume=PlayerPrefs.HasKey(save);
         float y=resume?303:334;
-        var title=T(L("Rai008").Replace("<b>","").Replace("</b>",""),144,y-78,910,130,86.4f);
-        title.color=captionColor;title.characterSpacing+=17;title.rectTransform.localScale=new Vector3(1,1.2f,1);
+        if(logo){
+            var title=Art(logo,-1,144,y-160,910,426);
+            title.uvRect=new Rect(.0776f,.4805f,.504f,.4055f);
+            title.rectTransform.localScale=new Vector3(.75f,.75f,1);
+        }else{
+            var title=T(L("Rai008").Replace("<b>","").Replace("</b>",""),144,y-78,910,130,86.4f);
+            title.color=captionColor;title.characterSpacing+=17;title.rectTransform.localScale=new Vector3(1,1.2f,1);
+        }
         Link(U73("ui090"),144,y+204,332,()=>{if(resume)Confirm();else New();});
         if(resume)Link(U73("ui091"),144,y+266,332,()=>{s=JsonUtility.FromJson<CaseState>(PlayerPrefs.GetString(save));choice733=finalTarget=null;lastProof=s.Count;Desk();});
         Link(U73("ui050"),144,resume?y+328:y+266,332,Settings);

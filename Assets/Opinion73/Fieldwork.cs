@@ -94,7 +94,7 @@ namespace RainSevenThree {
         }
         T(U73("ui015")+c.day+" 天　／　"+source,151,223,784,50,23,"B2C6BF");
         int index=c.body.StartsWith("E")&&c.body.Length>1?c.body[1]-'0':0;
-        if(index>0&&index<7){excerpt=bank.details[index];Art(proofImages[index],-1,1000,120,126,126);}excerpt+="\n\n"+Skin.assess;if(index>0&&index<exhibits.Length&&exhibits[index])SetSprite(Art(null,-1,985,108,163,160),exhibits[index]);
+        if(index>0&&index<7){excerpt=bank.details[index];var proofImage=ProofArt(index,1000,120,126,126,4.51f);proofImage.rectTransform.anchoredPosition=new Vector2(1320,-420);}excerpt+="\n\n"+Skin.assess;if(index>0&&index<exhibits.Length&&exhibits[index])SetSprite(Art(null,-1,985,108,163,160),exhibits[index]);
         var scroll=ScrollArea(151,304,884,311,315);
         var words=T(excerpt,0,0,854,315,24,"E0EBEA");words.enableAutoSizing=false;words.alignment=TMPro.TextAlignmentOptions.TopLeft;
         float total=words.GetPreferredValues(excerpt,854,100000).y+25;

@@ -44,13 +44,16 @@ namespace RainSevenThree {
         var scale=canvas.GetComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scale.referenceResolution=new Vector2(1600,900);scale.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         var game=new GameObject("Case Manager").AddComponent<RainGame>();game.font=font;game.interfaceFile=Asset<TextAsset>("Story/Interface.json");game.cinemaFile=Asset<TextAsset>("Story/Cinema.json");
+        game.lowValueWarning=Asset<Texture2D>("Art/閃爍.png");
         game.folderIcon=Asset<Texture2D>("Art/Folder.png");game.fileIcon=Asset<Texture2D>("Art/File.png");
-        for(int i=1;i<=6;i++)game.proofImages[i]=Asset<Texture2D>("Art/E"+i+".png");game.scripts=scripts;
+        for(int i=1;i<=6;i++)game.proofImages[i]=Asset<Texture2D>("Art/E"+i+".png");
+        game.proofImages[3]=Asset<Texture2D>("Art/鑰匙.png");
+        game.scripts=scripts;
         game.stage=Layer(canvas.transform,"舞台");game.stage.anchorMin=game.stage.anchorMax=game.stage.pivot=new Vector2(.5f,.5f);
         game.stage.gameObject.AddComponent<RectMask2D>();
         game.world=Layer(game.stage,"鏡頭");game.ui=Layer(game.stage,"互動介面");game.overlay=Layer(game.stage,"狀態提示");
         game.overlay.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
-        game.office=Asset<Texture2D>("Art/Stage.png");game.film=Asset<Texture2D>("Art/Reel.png");game.faces=Asset<Texture2D>("Art/Cast.png");
+        game.office=Asset<Texture2D>("Art/Stage.png");game.film=Asset<Texture2D>("Art/Reel.png");game.faces=Asset<Texture2D>("Art/Cast.png");game.logo=Asset<Texture2D>("Art/LOGO.png");
         game.fields=Asset<Texture2D>("Art/Fields.png");game.paper=Asset<Texture2D>("Art/Paper.png");game.night=Asset<Texture2D>("Art/Routes.png");
         game.furniture=Asset<Texture2D>("Art/Desk.png");game.guests=Asset<Texture2D>("Art/Guests.png");
         game.portraits=new[]{"克萊兒","謝寶","老蔡","林書遠","陳柏揚","沈醫生","老魏","方局長"}.Select(n=>new PortraitSlot{name=n}).ToArray();

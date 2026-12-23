@@ -1260,6 +1260,37 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  fieldAreas733:
+  - serializedVersion: 2
+    x: 96
+    y: 648
+    width: 432
+    height: 243
+  - serializedVersion: 2
+    x: 896
+    y: 522
+    width: 608
+    height: 369
+  - serializedVersion: 2
+    x: 384
+    y: 495
+    width: 688
+    height: 387
+  - serializedVersion: 2
+    x: 1136
+    y: 675
+    width: 336
+    height: 216
+  - serializedVersion: 2
+    x: 160
+    y: 513
+    width: 400
+    height: 342
+  - serializedVersion: 2
+    x: 1152
+    y: 135
+    width: 400
+    height: 693
   headingType:
     asset: {fileID: 0}
     tracking: 0
@@ -1267,13 +1298,13 @@ MonoBehaviour:
     scale: 1
     style: 0
   bodyType:
-    asset: {fileID: 0}
+    asset: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
     tracking: 0
     leading: 0
     scale: 1
     style: 0
   terminalType:
-    asset: {fileID: 0}
+    asset: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
     tracking: 0
     leading: 0
     scale: 1
@@ -1282,24 +1313,35 @@ MonoBehaviour:
   fileIcon: {fileID: 2800000, guid: 3b1a75f50c65f4567979ec556412a9bd, type: 3}
   proofImages:
   - {fileID: 0}
-  - {fileID: 2800000, guid: 0a2dfddb197f64c4eb9b27c6933e1d56, type: 3}
-  - {fileID: 2800000, guid: 3213049eaee7144899e64380b3db0d21, type: 3}
-  - {fileID: 2800000, guid: 4fbea7a2abd974b4395b6b9468e30e4e, type: 3}
-  - {fileID: 2800000, guid: 8529e54eeb2534fb6b0bc0bdbd133446, type: 3}
+  - {fileID: 2800000, guid: a774da5873b4f3e43ba60827736eea0f, type: 3}
+  - {fileID: 2800000, guid: 603ce2e49ed993047942de20e97d3f50, type: 3}
+  - {fileID: 2800000, guid: 03e82a20471694d4684e0ff0bb5f9fb5, type: 3}
+  - {fileID: 2800000, guid: fed9869c736c63a4bb008c770e1ceca5, type: 3}
   - {fileID: 2800000, guid: c4677b6c36ff44d50916401fedfb7261, type: 3}
-  - {fileID: 2800000, guid: ce7f7cb791fee4a01ab914e8929e4e4d, type: 3}
+  - {fileID: 2800000, guid: 9465b974dce7e134e872b73e8a1d7940, type: 3}
   shotOverrides: []
   cinemaFile: {fileID: 4900000, guid: c41810712ded44430aeafca7da04be88, type: 3}
   sites: {fileID: 4900000, guid: 6f7ca22b112874aa08eb1806e91213c8, type: 3}
   copyFile: {fileID: 4900000, guid: 2606fb760fc224edca23e604e29f0b85, type: 3}
   interfaceFile: {fileID: 4900000, guid: 25d15d3a6f997476ea4183372b11181c, type: 3}
+  displayFile: {fileID: 0}
+  documentFont: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
+  browserHeadingFont: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
+  headsUpFont: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
+  buttonSkin: {fileID: 0}
+  hoverSkin: {fileID: 0}
+  frameSkin: {fileID: 0}
+  taskSkin: {fileID: 0}
+  inputSkin: {fileID: 0}
   rulesData: {fileID: 4900000, guid: 8269106dbfad5474e84288b571d91928, type: 3}
   font: {fileID: 11400000, guid: 55d7d67d71bad4d238e05b792dbb9cba, type: 2}
-  office: {fileID: 2800000, guid: f20610db103ce49b29267f608dfeabe7, type: 3}
+  office: {fileID: 2800000, guid: 35113fb934fea9148b1af7871a3d9549, type: 3}
   film: {fileID: 2800000, guid: 580e88a14bbbd4e298871a1677f468ca, type: 3}
   faces: {fileID: 2800000, guid: f205271f4d07f40c0b7b53a9605be040, type: 3}
   paper: {fileID: 2800000, guid: ef1d1845e23d64104bc7c00c22139555, type: 3}
   night: {fileID: 2800000, guid: c1159be2fb8604c63b88170b5d948ab2, type: 3}
+  logo: {fileID: 2800000, guid: 31273096d6b96494da2c5cd83a50ee3c, type: 3}
+  lowValueWarning: {fileID: 0}
   scripts:
   - {fileID: 4900000, guid: 2e6c86ac4e72544e4828529d2bc70f8d, type: 3}
   - {fileID: 4900000, guid: 67da9a9716e6d4950b094afffc56aadc, type: 3}
@@ -1313,7 +1355,7 @@ MonoBehaviour:
   world: {fileID: 1350092378}
   ui: {fileID: 1674323841}
   overlay: {fileID: 2054289246}
-  furniture: {fileID: 2800000, guid: 25cbd307712e445b88c2149ef393b879, type: 3}
+  furniture: {fileID: 2800000, guid: ec83f13ef3ef53443b063a2c43c43323, type: 3}
   guests: {fileID: 2800000, guid: 12a2106158a4c40b4844fa076bd3db1a, type: 3}
   keyPrefab: {fileID: 6785131871687927591, guid: fa2864398d650492c8d4d1c17482aa6a, type: 3}
   portraits:
@@ -1422,6 +1464,143 @@ MonoBehaviour:
   - {r: 0.69411767, g: 0.7137255, b: 0.7490196, a: 1}
   - {r: 0.5019608, g: 0.57254905, b: 0.6745098, a: 1}
   - {r: 0.87058824, g: 0.84705883, b: 0.7882353, a: 1}
+  useWebTargets: 1
+  webTargets:
+  - serializedVersion: 2
+    x: 48
+    y: 117
+    width: 336
+    height: 396
+  - serializedVersion: 2
+    x: 416
+    y: 90
+    width: 784
+    height: 414
+  - serializedVersion: 2
+    x: 1264
+    y: 135
+    width: 352
+    height: 180
+  - serializedVersion: 2
+    x: 49
+    y: 353
+    width: 291
+    height: 176
+  - serializedVersion: 2
+    x: 384
+    y: 531
+    width: 320
+    height: 207
+  - serializedVersion: 2
+    x: 208
+    y: 747
+    width: 368
+    height: 153
+  - serializedVersion: 2
+    x: 656
+    y: 711
+    width: 368
+    height: 189
+  - serializedVersion: 2
+    x: 1136
+    y: 324
+    width: 496
+    height: 378
+  titleBackdrop: {fileID: 0}
+  dialogueFill: {fileID: 0}
+  briefFill: {fileID: 0}
+  terminalWallpaper: {fileID: 0}
+  bezel: {fileID: 0}
+  noteSheet: {fileID: 0}
+  boardSurface: {fileID: 0}
+  cluePaper: {fileID: 0}
+  evidencePaper: {fileID: 0}
+  introFrames:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  menuTypeface: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
+  notebookTypeface: {fileID: 11400000, guid: b0635eac04216a2499f62b12298891ce, type: 2}
+  subtitleTypeface: {fileID: 0}
+  captionColor: {r: 0.8784314, g: 0.92156863, b: 0.91764706, a: 1}
+  menuColor: {r: 0.74509805, g: 0.8235294, b: 0.83137256, a: 1}
+  rainOpacity: 0.15
+  serif733: {fileID: 0}
+  sans733: {fileID: 0}
+  thoughtFont: {fileID: 0}
+  useBundledFonts: 1
+  showZones733: 0
+  door733:
+    serializedVersion: 2
+    x: 0
+    y: 90
+    width: 320
+    height: 252
+  knob733:
+    serializedVersion: 2
+    x: 176
+    y: 342
+    width: 160
+    height: 144
+  curtain733:
+    serializedVersion: 2
+    x: 368
+    y: 63
+    width: 784
+    height: 414
+  board733:
+    serializedVersion: 2
+    x: 1216
+    y: 108
+    width: 352
+    height: 180
+  phone733:
+    serializedVersion: 2
+    x: 336
+    y: 504
+    width: 320
+    height: 207
+  letter733:
+    serializedVersion: 2
+    x: 160
+    y: 720
+    width: 368
+    height: 153
+  book733:
+    serializedVersion: 2
+    x: 608
+    y: 684
+    width: 368
+    height: 189
+  pc733:
+    serializedVersion: 2
+    x: 1088
+    y: 297
+    width: 496
+    height: 378
+  visitCurtain733:
+    serializedVersion: 2
+    x: 944
+    y: 72
+    width: 192
+    height: 387
+  doorVoice733:
+    serializedVersion: 2
+    x: 96
+    y: 126
+    width: 144
+    height: 216
+  windowVoice733:
+    serializedVersion: 2
+    x: 560
+    y: 270
+    width: 144
+    height: 216
+  voiceShape733: {fileID: 0}
+  thoughtShade733: {fileID: 0}
+  tipSecondsPerChar: 0.038
+  normalSecondsPerChar: 0.032
+  fastSecondsPerChar: 0.01
   icons:
   - {fileID: 0}
   - {fileID: 0}

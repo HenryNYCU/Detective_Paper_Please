@@ -102,7 +102,8 @@ namespace RainSevenThree {
     void Icon(int id,float x,float y){
         if(icons!=null&&icons.Length>=id&&icons[id-1]){SetSprite(Art(null,-1,x,y,53,53),icons[id-1]);return;}
         if(id<=3){
-            var icon=Resources.Load<Texture2D>("Rain732/App"+id);
+            var icon=Resources.Load<Texture2D>("Rain732/App"+id+"_V2");
+            if(!icon)icon=Resources.Load<Texture2D>("Rain732/App"+id);
             if(icon){Art(icon,-1,x,y,53,53);return;}
         }
         void Bar(float dx,float dy,float w,float h){Art(null,-1,x+dx,y+dy,w,h,"A2E2BD");}
